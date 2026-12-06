@@ -1,6 +1,6 @@
 import { sound } from '../../state/audio';
 import type { Cue } from './engine';
-import { sceneAt } from './data';
+import { MOON_AT, sceneAt, SURF_AT } from './data';
 
 const urls = import.meta.glob('./assets/sounds/*.wav', { eager: true, import: 'default' }) as Record<string, string>;
 const ambiance = ['wind', 'lake', 'riverbed', 'storm'];
@@ -48,7 +48,7 @@ export class LocalAudio {
     this.play(name, name === 'land' ? .21 : .64, false);
   }
   update(t: number) {
-    const name = t < 43.5 ? ambiance[sceneAt(t)] : '';
+    const name = t < MOON_AT ? ambiance[sceneAt(t)] : '';
     if (this.name !== name) {
       this.current?.node.stop();
       this.current = undefined;
@@ -56,7 +56,7 @@ export class LocalAudio {
     }
     if (name && !this.current) this.current = this.play(name, .25, true);
     if (this.current && sound.ctx) {
-      const level = t < 33 ? .26 : .48 * Math.min(1, Math.max(0, (43.5 - t) / 2.5));
+      const level = t < SURF_AT ? .26 : .48 * Math.min(1, Math.max(0, (MOON_AT - t) / 2.5));
       this.current.gain.gain.setTargetAtTime(level, sound.ctx.currentTime, .08);
     }
   }

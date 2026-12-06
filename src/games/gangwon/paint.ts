@@ -1,6 +1,6 @@
 import type { Art } from './art';
 import {
-  encounterX, FINALE_CARD, ground, hazardShapes, HazardKind, jumpWindow, PHYSICS_END, playerX, sceneAt, scenes, speed,
+  encounterX, FINALE_CARD, ground, hazardShapes, HazardKind, JUMP_PEAK, jumpWindow, MOON_AT, PHYSICS_END, playerX, sceneAt, scenes, speedAt,
 } from './data';
 import type { Obstacle, Run } from './engine';
 import { drawTraveler, type Pose } from './traveler';
@@ -164,8 +164,8 @@ function wave(c: Brush, x: number, kind: HazardKind, scene: number, t: number, f
  * 플레이어 발이 빛나는 띠 안에 들어왔을 때 뛰면 된다.
  */
 function takeoff(c: Brush, x: number, o: Obstacle, strong: boolean, playerScreenX: number) {
-  const [early, late] = jumpWindow(o.kind);
-  const near = x - late * speed, far = x - early * speed;
+  const [early, late] = jumpWindow(o.kind, o.at);
+  const v = speedAt(o.at), near = x - late * v, far = x - early * v;
   if (far < playerScreenX - 40 || o.touched) return;
   const inside = playerScreenX >= near && playerScreenX <= far;
   c.save();
@@ -214,18 +214,18 @@ export function paint(canvas: HTMLCanvasElement, art: Art, r: Run, reduceMotion:
   const c = canvas.getContext('2d');
   if (!c || !canvas.width || !canvas.height) return;
   const k = canvas.height / 540, w = canvas.width / k;
-  const tutorial = r.status === 'tutorial' || r.status === 'ready';
-  const t = tutorial ? 6 : r.time;
-  const clock = r.clock, d = r.distance, scene = sceneAt(t);
-  const anim = reduceMotion ? 0 : (tutorial ? r.practice : r.time);
+  const idle = r.status === 'ready';
+  const t = idle ? 6 : r.time;
+  const clock = r.time, d = r.distance, scene = sceneAt(t);
+  const anim = reduceMotion ? 0 : r.time;
   const x0 = w * .22, offset = x0 - playerX;
   const L = light[scene];
   c.setTransform(k, 0, 0, k, 0, 0);
   c.fillStyle = '#183344'; c.fillRect(0, 0, w, 540);
-  const blend = tutorial ? 1 : clamp((t - scenes[scene].start) / .8);
+  const blend = idle ? 1 : clamp((t - scenes[scene].start) / .8);
   if (scene > 0 && blend < 1) vista(c, art.vistas[scene - 1], w, anim);
   vista(c, art.vistas[scene], w, anim, scene === 0 ? 1 : blend);
-  const calm = clamp((t - 42.5) / 3);
+  const calm = clamp((t - MOON_AT + 1) / 3);
   if (scene === 3 && calm > 0) moonlitSea(c, art.vistas[4], w, calm);
   if (scene === 0) {
     const sunY = 288 - 40 * clamp((t - 2) / 8);
@@ -238,43 +238,42 @@ export function paint(canvas: HTMLCanvasElement, art: Art, r: Run, reduceMotion:
 
   c.save();
   if (!reduceMotion && t < r.hitUntil && r.status === 'playing') c.translate(Math.sin(anim * 90) * 2.4 * clamp((r.hitUntil - t) / .4), 0);
-  if (!tutorial && scene > 0 && blend < 1) groundLayer(c, art.paths[scene - 1], w, d);
-  c.save(); c.globalAlpha = tutorial || scene === 0 ? 1 : blend; groundLayer(c, art.paths[scene], w, d); c.restore();
+  if (!idle && scene > 0 && blend < 1) groundLayer(c, art.paths[scene - 1], w, d);
+  c.save(); c.globalAlpha = idle || scene === 0 ? 1 : blend; groundLayer(c, art.paths[scene], w, d); c.restore();
 
-  const showPhysics = tutorial || t < PHYSICS_END;
+  const showPhysics = idle || t < PHYSICS_END;
   if (showPhysics) {
-    const list = r.activeObstacles;
+    const list = r.obstacles;
     list.forEach((o, i) => {
       const x = encounterX(o.at, clock) + offset;
       if (x < -120 || x > w + 120) return;
-      // 튜토리얼과 초반 3개는 비행 궤적까지 강하게, 이후에는 지면 띠만 은은하게 안내
-      const strong = tutorial || i < 3;
+      // 초반 3개는 비행 궤적까지 강하게, 이후에는 지면 띠만 은은하게 안내
+      const strong = i < 3;
       takeoff(c, x, o, strong, x0);
       if (o.kind === 'ROCK') rock(c, x, scene, Math.round(o.at * 10), o.touched);
       else wave(c, x, o.kind, scene, anim, o.touched);
     });
-    for (const l of r.activeLights) {
+    for (const l of r.lights) {
       const x = encounterX(l.at, clock) + offset;
       if (!l.taken && x > -50 && x < w + 50) token(c, art.icons[l.icon], x, l.y, l.color, anim);
     }
   }
 
   // 캐릭터
-  const lift = clamp((ground - r.foot) / 136);
+  const lift = clamp((ground - r.foot) / JUMP_PEAK);
   c.fillStyle = 'rgba(14,20,28,' + (.34 - .18 * lift) + ')';
   c.beginPath(); c.ellipse(x0, ground + 3, 22 - 9 * lift, 5 - 2 * lift, 0, 0, tau); c.fill();
   const sinceLand = clock - r.lastLand, sinceHit = clock - r.lastHit;
   let pose: Pose = 'run';
   if (r.status === 'ready') pose = 'idle';
-  else if (r.status === 'cleared' || (!tutorial && t >= PHYSICS_END + 1.2 && r.grounded)) pose = 'cheer';
+  else if (r.status === 'cleared' || (!idle && t >= PHYSICS_END + 1.2 && r.grounded)) pose = 'cheer';
   else if (r.status === 'failed' || sinceHit < .35) pose = 'hit';
   else if (!r.grounded) pose = r.velocity < 0 ? 'rise' : 'fall';
   else if (sinceLand < .09) pose = 'land';
   const squash = pose === 'land' ? .1 * (1 - sinceLand / .09) : pose === 'rise' && clock - r.lastJump < .08 ? -.06 : 0;
   const stride = (d / 46) % tau;
   c.save();
-  if (t < r.hitUntil && !tutorial) c.globalAlpha = .55 + .45 * Math.abs(Math.cos(anim * 22));
-  if (tutorial && r.lastHit > 0 && clock < r.hitUntil) c.globalAlpha = .55 + .45 * Math.abs(Math.cos(anim * 22));
+  if (t < r.hitUntil && !idle) c.globalAlpha = .55 + .45 * Math.abs(Math.cos(anim * 22));
   drawTraveler(c, x0, r.foot, { pose, phase: stride, t: anim, squash, light: L.key });
   c.restore();
   // 착지 먼지
@@ -297,7 +296,7 @@ export function paint(canvas: HTMLCanvasElement, art: Art, r: Run, reduceMotion:
   // 근경
   foreground(c, w, d, L.shade);
   // 결말: 네 빛이 모여 하나의 꽃잎으로
-  if (!tutorial && t >= PHYSICS_END && t < FINALE_CARD + 1) {
+  if (!idle && t >= PHYSICS_END && t < FINALE_CARD + 1) {
     const f = clamp((t - PHYSICS_END) / 1.6), join = clamp((t - PHYSICS_END - 1.4) / 1.2);
     scenes.forEach((s, i) => {
       if (!r.collected.has(s.fragment) && !r.assisted.has(s.fragment)) return;
@@ -311,5 +310,5 @@ export function paint(canvas: HTMLCanvasElement, art: Art, r: Run, reduceMotion:
       c.fillStyle = g; c.fillRect(w * .5 - 130, 100, 260, 260);
     }
   }
-  if (!tutorial && t < r.hitUntil) { c.fillStyle = 'rgba(140,47,41,' + (.16 * clamp((r.hitUntil - t) / .6)) + ')'; c.fillRect(0, 0, w, 540); }
+  if (!idle && t < r.hitUntil) { c.fillStyle = 'rgba(140,47,41,' + (.16 * clamp((r.hitUntil - t) / .6)) + ')'; c.fillRect(0, 0, w, 540); }
 }

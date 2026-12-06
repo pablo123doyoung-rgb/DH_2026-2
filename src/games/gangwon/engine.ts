@@ -1,10 +1,10 @@
 import {
-  COYOTE, encounterX, FragmentId, GRAVITY, ground, HazardKind, hazards, hazardShapes, HIT_GRACE, JUMP_BUFFER,
-  JUMP_VELOCITY, PHYSICS_END, PLAYER_HALF_WIDTH, PLAYER_HEIGHT, playerX, RUN_END, scenes, speed, stageData,
+  AIR_JUMP_VELOCITY, CONTINUE_AT, COYOTE, distanceAt, encounterX, FragmentId, GRAVITY, ground, HazardKind, hazards,
+  hazardShapes, HIT_GRACE, JUMP_BUFFER, JUMP_VELOCITY, MOON_AT, PHYSICS_END, PLAYER_HALF_WIDTH, PLAYER_HEIGHT, playerX,
+  RUN_END, scenes, speedAt, stageData, SURF_AT,
 } from './data';
 
-export type Status = 'ready' | 'tutorial' | 'playing' | 'failed' | 'cleared' | 'exited';
-export type TutorialStep = 'jump' | 'rock' | 'light' | 'done';
+export type Status = 'ready' | 'playing' | 'failed' | 'cleared' | 'exited';
 export type Cue = 'jump' | 'land' | 'hit' | 'fragment' | 'moon' | 'finish' | 'surf';
 export type HitReason = 'no-jump' | 'late' | 'early';
 export interface RunEvent {
@@ -16,7 +16,6 @@ export interface Light { at: number; y: number; icon: number; color: string; tak
 
 const STEP = 1 / 120;
 const MAX_FRAME = .05;
-const TUTORIAL_LEAD = 2.6;
 
 /**
  * 게임 시간은 실제 경과 시간이 아니라 프레임마다 누적한 값이다.
@@ -25,12 +24,8 @@ const TUTORIAL_LEAD = 2.6;
  */
 export class Run {
   status: Status = 'ready';
-  step: TutorialStep = 'jump';
-  /** 본 게임 시간(초). 튜토리얼 동안은 0. */
   time = 0;
-  /** 튜토리얼 시간(초). */
-  practice = 0;
-  /** 화면 스크롤용 누적 이동 거리. */
+  /** 화면 스크롤용 누적 이동 거리. 속도가 점점 올라가므로 시간에 대한 2차식이다. */
   distance = 0;
   paused = false;
   foot = ground;
@@ -38,24 +33,26 @@ export class Run {
   grounded = true;
   lastGrounded = 0;
   jumpUsed = false;
+  airJumpUsed = false;
   queuedUntil = -1;
   hitUntil = -1;
   lastHit = -10;
   hitReason: HitReason | null = null;
   lastJump = -10;
+  lastAirJump = -10;
   lastLand = -10;
   lastPickup = -10;
   pickupIndex = -1;
   hearts = 3;
-  practiceClears = 0;
-  practiceTries = 0;
+  /** 연속으로 맞지 않고 넘은 장애물 수. */
+  combo = 0;
+  bestCombo = 0;
+  lastClear = -10;
   collected = new Set<FragmentId>();
   assisted = new Set<FragmentId>();
   recovered = false;
   obstacles: Obstacle[] = hazards.map(h => ({ at: h.at, kind: h.kind, touched: false, passed: false }));
   lights: Light[] = scenes.map((s, i) => ({ at: s.at, y: s.y, icon: i, color: s.color, taken: false }));
-  drill: Obstacle[] = [];
-  drillLight: Light | null = null;
   private acc = 0;
   private last = -1;
   private moonPlayed = false;
@@ -63,41 +60,29 @@ export class Run {
 
   constructor(private emit: (e: RunEvent) => void, private cue: (c: Cue) => void) {}
 
-  /** 현재 장애물·빛이 기준으로 삼는 시계. */
-  get clock() { return this.status === 'tutorial' ? this.practice : this.time; }
-  get live() { return this.status === 'tutorial' || this.status === 'playing'; }
-  get activeObstacles() { return this.status === 'tutorial' ? this.drill : this.obstacles; }
-  get activeLights() { return this.status === 'tutorial' ? (this.drillLight ? [this.drillLight] : []) : this.lights; }
+  get live() { return this.status === 'playing'; }
+  get speed() { return speedAt(Math.min(this.time, PHYSICS_END)); }
+  /** 마지막 문학 카드를 넘길 수 있는 시점인가. */
+  get canContinue() { return this.status === 'playing' && this.recovered && this.time >= CONTINUE_AT; }
 
-  begin(now: number, withTutorial: boolean) {
+  begin(now: number) {
     if (this.status !== 'ready') return;
     this.last = now;
-    if (withTutorial) { this.status = 'tutorial'; this.step = 'jump'; }
-    else this.startRun();
-  }
-  skipTutorial() { if (this.status === 'tutorial') this.startRun(); }
-  private startRun() {
     this.status = 'playing';
-    this.time = 0;
-    this.acc = 0;
-    this.hitUntil = -1;
-    this.hitReason = null;
-    this.drill = [];
-    this.drillLight = null;
     this.emit({ name: 'stage:start', detail: { stageId: stageData.stageId } });
   }
   result() {
     return {
       stageId: stageData.stageId, status: this.status, elapsedMs: Math.round(this.time * 1000),
       collected: [...this.collected], assistedCollected: [...this.assisted], heartsRemaining: this.hearts,
+      bestCombo: this.bestCombo,
       ...(this.status === 'cleared' ? { rewardId: stageData.rewardId } : {}),
     };
   }
   setPaused(value: boolean, now: number) { this.paused = value; this.last = now; }
   jump() {
-    if (!this.live || this.paused) return;
-    if (this.status === 'playing' && this.time >= PHYSICS_END) return;
-    this.queuedUntil = this.clock + JUMP_BUFFER;
+    if (!this.live || this.paused || this.time >= PHYSICS_END) return;
+    this.queuedUntil = this.time + JUMP_BUFFER;
   }
 
   advance(now: number) {
@@ -108,69 +93,26 @@ export class Run {
     this.acc += dt;
     while (this.acc >= STEP && this.live) {
       this.acc -= STEP;
-      if (this.status === 'tutorial') this.tutorialStep();
-      else this.runStep();
+      this.runStep();
     }
   }
 
-  /* ---------------- 튜토리얼 ---------------- */
-  private tutorialStep() {
-    this.practice += STEP;
-    this.distance += speed * STEP;
-    const t = this.practice;
-    this.physics(t);
-    if (this.step === 'jump') {
-      if (this.lastLand > 0 && this.lastLand > this.lastJump) this.nextDrill('rock');
-      return;
-    }
-    if (this.step === 'rock') {
-      const rock = this.drill[0];
-      if (rock) {
-        this.collide(this.drill, t, true);
-        if (encounterX(rock.at, t) < playerX - 150) {
-          if (!rock.touched) this.practiceClears++;
-          if (this.practiceClears >= 2) this.nextDrill('light');
-          else this.spawnRock();
-        }
-      }
-      return;
-    }
-    if (this.step === 'light' && this.drillLight) {
-      this.gather([this.drillLight], t, true);
-      if (this.drillLight.taken && t - this.lastPickup > .9) { this.step = 'done'; this.lastPickup = t; }
-      else if (!this.drillLight.taken && encounterX(this.drillLight.at, t) < playerX - 120) this.spawnLight();
-      return;
-    }
-    if (this.step === 'done' && t - this.lastPickup > 1.3) this.startRun();
-  }
-  private nextDrill(step: TutorialStep) {
-    this.step = step;
-    if (step === 'rock') this.spawnRock();
-    if (step === 'light') { this.drill = []; this.spawnLight(); }
-  }
-  private spawnRock() {
-    this.practiceTries++;
-    this.drill = [{ at: this.practice + TUTORIAL_LEAD, kind: 'ROCK', touched: false, passed: false }];
-  }
-  private spawnLight() {
-    this.drillLight = { at: this.practice + TUTORIAL_LEAD, y: 300, icon: 0, color: scenes[0].color, taken: false };
-  }
-
-  /* ---------------- 본 게임 ---------------- */
   private runStep() {
     this.time += STEP;
     const t = this.time;
     if (t < PHYSICS_END) {
-      this.distance += speed * STEP;
+      this.distance = distanceAt(t);
       this.physics(t);
-      this.collide(this.obstacles, t, false);
+      this.collide(t);
       if (this.status !== 'playing') return;
-      this.gather(this.lights, t, false);
-      if (!this.surfPlayed && t >= 34) { this.surfPlayed = true; this.cue('surf'); }
-      if (!this.moonPlayed && t >= 43.5) { this.moonPlayed = true; this.cue('moon'); }
+      this.gather(t);
+      if (!this.surfPlayed && t >= SURF_AT) { this.surfPlayed = true; this.cue('surf'); }
+      if (!this.moonPlayed && t >= MOON_AT) { this.moonPlayed = true; this.cue('moon'); }
       return;
     }
-    this.distance += speed * STEP * Math.max(0, 1 - (t - PHYSICS_END) / 1.6);
+    // 길 끝: 서서히 멈추며 놓친 빛을 되찾는다
+    const brake = Math.min(t - PHYSICS_END, 1.6);
+    this.distance = distanceAt(PHYSICS_END) + speedAt(PHYSICS_END) * (brake - brake * brake / 3.2);
     if (!this.grounded) this.physics(t);
     if (!this.recovered) {
       for (const s of scenes) if (!this.collected.has(s.fragment)) this.assisted.add(s.fragment);
@@ -180,25 +122,32 @@ export class Run {
     if (t >= RUN_END) this.clear();
   }
   /** 마지막 문학 카드에서 Space·클릭으로 바로 넘길 수 있다. */
-  finishNow() {
-    if (this.status === 'playing' && this.recovered && this.time >= 50.4) this.clear();
-  }
+  finishNow() { if (this.canContinue) this.clear(); }
   private clear() {
     if (this.status !== 'playing') return;
     this.status = 'cleared';
     this.emit({ name: 'stage:cleared', detail: this.result() });
   }
 
-  /* ---------------- 공통 물리 ---------------- */
   private physics(t: number) {
     if (this.grounded) this.lastGrounded = t;
-    if (!this.jumpUsed && t - this.lastGrounded <= COYOTE && t <= this.queuedUntil) {
-      this.grounded = false;
-      this.jumpUsed = true;
-      this.velocity = -JUMP_VELOCITY;
-      this.lastJump = t;
-      this.queuedUntil = -1;
-      this.cue('jump');
+    if (t <= this.queuedUntil) {
+      if (!this.jumpUsed && t - this.lastGrounded <= COYOTE) {
+        this.grounded = false;
+        this.jumpUsed = true;
+        this.airJumpUsed = false;
+        this.velocity = -JUMP_VELOCITY;
+        this.lastJump = t;
+        this.queuedUntil = -1;
+        this.cue('jump');
+      } else if (!this.grounded && !this.airJumpUsed && t - this.lastJump > .12) {
+        // 공중에서 한 번 더: 높은 파도나 늦은 입력을 만회하는 2단 점프
+        this.airJumpUsed = true;
+        this.velocity = -AIR_JUMP_VELOCITY;
+        this.lastAirJump = t;
+        this.queuedUntil = -1;
+        this.cue('jump');
+      }
     }
     if (!this.grounded) {
       this.foot += this.velocity * STEP + GRAVITY / 2 * STEP * STEP;
@@ -208,25 +157,32 @@ export class Run {
         this.velocity = 0;
         this.grounded = true;
         this.jumpUsed = false;
+        this.airJumpUsed = false;
         this.lastLand = t;
         this.cue('land');
       }
     }
   }
-  private collide(list: Obstacle[], t: number, practice: boolean) {
-    for (const o of list) {
+  private collide(t: number) {
+    for (const o of this.obstacles) {
       if (o.touched || o.passed) continue;
       const shape = hazardShapes[o.kind];
       const dx = encounterX(o.at, t) - playerX;
-      if (dx < -(PLAYER_HALF_WIDTH + shape.w / 2)) { o.passed = true; continue; }
+      if (dx < -(PLAYER_HALF_WIDTH + shape.w / 2)) {
+        o.passed = true;
+        this.combo++;
+        this.bestCombo = Math.max(this.bestCombo, this.combo);
+        this.lastClear = t;
+        continue;
+      }
       if (t < this.hitUntil) continue;
       if (Math.abs(dx) < PLAYER_HALF_WIDTH + shape.w / 2 && this.foot > ground - shape.h) {
         o.touched = true;
-        this.hitReason = this.grounded && t - this.lastJump > .9 ? 'no-jump' : this.velocity < 0 ? 'late' : 'early';
+        this.combo = 0;
+        this.hitReason = this.grounded && t - this.lastJump > .7 ? 'no-jump' : this.velocity < 0 ? 'late' : 'early';
         this.lastHit = t;
         this.hitUntil = t + HIT_GRACE;
         this.cue('hit');
-        if (practice) continue;
         this.hearts--;
         if (this.hearts <= 0) {
           this.status = 'failed';
@@ -236,17 +192,16 @@ export class Run {
       }
     }
   }
-  private gather(list: Light[], t: number, practice: boolean) {
-    for (const l of list) {
+  private gather(t: number) {
+    for (const l of this.lights) {
       if (l.taken) continue;
       const dx = Math.max(0, Math.abs(encounterX(l.at, t) - playerX) - PLAYER_HALF_WIDTH);
       const dy = Math.max(0, this.foot - PLAYER_HEIGHT - l.y, l.y - this.foot);
-      if (dx * dx + dy * dy <= 30 * 30) {
+      if (dx * dx + dy * dy <= 32 * 32) {
         l.taken = true;
         this.pickupIndex = l.icon;
         this.lastPickup = t;
         this.cue('fragment');
-        if (practice) continue;
         const id = scenes[l.icon].fragment;
         this.collected.add(id);
         this.emit({ name: 'fragment:collected', detail: { fragmentId: id, collectedCount: this.collected.size } });
