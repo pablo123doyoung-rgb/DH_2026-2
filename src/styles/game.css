@@ -112,3 +112,5 @@ button.dialogue{color:#f7e9d0!important;z-index:12!important}.dialogue .speech p
 @keyframes close-book{from{opacity:0}to{opacity:.82}}
 .ending-scene.last .ending-quote{z-index:5;animation:arrive .8s .9s ease-out both}
 @media(prefers-reduced-motion:reduce){.page-flip i,.toc-shown,.prologue-toc{animation:none}.page-flip i{opacity:0}}
+
+.dialogue .portrait{background:#17303a!important}.dialogue .portrait img{transition:none!important;animation:none!important}
