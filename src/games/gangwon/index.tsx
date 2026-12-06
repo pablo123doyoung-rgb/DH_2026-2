@@ -2,167 +2,266 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { GameProps } from '../../types/game';
 import { icons, loadArt, vistas } from './art';
 import { LocalAudio } from './audio';
-import { finishText, hazards, sceneAt, scenes } from './data';
-import { Run, type PlaybackRate } from './engine';
+import { FINALE_CARD, finishText, PHYSICS_END, RUN_END, sceneAt, scenes } from './data';
+import { Run, type HitReason, type Status, type TutorialStep } from './engine';
 import { paint } from './paint';
 import './game.css';
 
 export { stageInfo } from './data';
-type Actions = { start(rate: PlaybackRate): void; reset(): void; exit(): void; jump(): void };
-const empty = () => new Run(() => {}, () => {});
-function display(run: Run) {
-  return { rate: run.playbackRate, status: run.status, grounded: run.grounded, t: Math.floor(run.time*10)/10, hearts: run.hearts, count: run.collected.size+run.assisted.size,
-    direct: [...run.collected], assisted: [...run.assisted], pickup: run.pickupIndex, pickupTime: run.lastPickup };
+
+const TUTORIAL_KEY = 'dh-gw-tutorial-done';
+type Actions = { begin(tutorial: boolean): void; skip(): void; retry(): void; exit(): void; jump(): void; pause(v: boolean): void; finish(): void };
+interface View {
+  status: Status; step: TutorialStep; t: number; clock: number; hearts: number; count: number; direct: number;
+  pickup: number; pickupTime: number; hitReason: HitReason | null; lastHit: number; paused: boolean; clears: number;
+  taken: boolean[];
 }
+const snapshot = (r: Run): View => ({
+  status: r.status, step: r.step, t: r.time, clock: r.clock, hearts: r.hearts, count: r.collected.size + r.assisted.size,
+  direct: r.collected.size, pickup: r.pickupIndex, pickupTime: r.lastPickup, hitReason: r.hitReason, lastHit: r.lastHit,
+  paused: r.paused, clears: r.practiceClears, taken: r.lights.map(l => l.taken),
+});
+const signature = (v: View) => [v.status, v.step, Math.floor(v.clock * 10), v.hearts, v.count, v.paused, v.hitReason, v.lastHit, v.clears, v.pickupTime, v.taken.join()].join('|');
+
+const hitCopy: Record<HitReason, string> = {
+  'no-jump': '빛나는 도약 지점에 발이 닿으면 뛰어요.',
+  late: '조금 늦었어요. 한 박자 먼저 뛰어 보세요.',
+  early: '조금 일렀어요. 띠의 끝 쪽에서 뛰어도 충분해요.',
+};
 
 function Heart({ full }: { full: boolean }) {
-  return <svg viewBox="0 0 24 24" aria-hidden="true" className={'gw-heart'+(full?' gw-full':'')}><path d="M12 20.4 3.9 13C-1 8.2 3.3 2.1 8.3 4.3c1.8.6 2.9 1.9 3.7 3.2 1.1-1.7 2.3-2.8 4.1-3.3 5.3-1.6 8.5 4.5 4.2 8.8Z"/></svg>;
+  return <svg viewBox="0 0 24 24" aria-hidden="true" className={'gw-heart' + (full ? ' gw-full' : '')}><path d="M12 20.4 3.9 13C-1 8.2 3.3 2.1 8.3 4.3c1.8.6 2.9 1.9 3.7 3.2 1.1-1.7 2.3-2.8 4.1-3.3 5.3-1.6 8.5 4.5 4.2 8.8Z" /></svg>;
 }
-function PlaceLine({ t, assisted }: { t: number; assisted: number }) {
-  let text='';
-  if(t<2.7) text='관동의 풍경을 따라가며, 사라진 이야기의 빛을 찾아보자.';
-  else if(t>=3 && t<5.1) text='점프하여 길을 이어라.';
-  else if(t>8.2 && t<11.7) text=scenes[0].line;
-  else if(t>=12 && t<15.3) text=scenes[1].line;
-  else if(t>=22 && t<25.4) text=scenes[2].line;
-  else if(t>=30 && t<33) text='이 물길을 한강과 남산으로 돌릴 수 있다면.';
-  else if(t>=33 && t<36.4) text='성난 고래 같은 파도가 다가온다.';
-  else if(t>=43 && t<47) text=scenes[3].line;
-  else if(t>=49 && t<51 && assisted>0) text='길에 남은 빛 '+assisted+'개가 뒤따라왔다.';
-  else if(t>=49 && t<53) text='관동의 네 장면이 하나의 빛으로 이어졌다.';
-  if(!text) return null;
-  return <div className="gw-caption" key={text}>{text}</div>;
+
+function caption(t: number): string {
+  if (t < 3.2) return '해가 뜨기 전에 동해의 길을 따라가자.';
+  if (t >= 9 && t < 12) return scenes[0].line;
+  if (t >= 12.4 && t < 15.6) return scenes[1].line;
+  if (t >= 22.8 && t < 25.6) return scenes[2].line;
+  if (t >= 31.5 && t < 33.5) return '「이 물길을 한강과 남산으로 돌릴 수 있다면.」';
+  if (t >= 33.8 && t < 36.4) return '성난 고래 같은 파도가 밀려온다. 높은 파도는 더 일찍!';
+  if (t >= 43.4 && t < 46.4) return scenes[3].line;
+  return '';
+}
+
+function TutorialPanel({ step, clears, onSkip }: { step: TutorialStep; clears: number; onSkip: () => void }) {
+  const steps: { id: TutorialStep; label: string }[] = [{ id: 'jump', label: '점프' }, { id: 'rock', label: '장애물' }, { id: 'light', label: '빛 모으기' }];
+  const order = ['jump', 'rock', 'light', 'done'];
+  const now = order.indexOf(step);
+  let title = '', body = '';
+  if (step === 'jump') { title = '먼저 한 번 뛰어 볼까요?'; body = 'Space 또는 ↑ 키, 화면 클릭으로 점프합니다.'; }
+  if (step === 'rock') { title = '바위를 넘어 보세요 (' + clears + '/2)'; body = '발밑의 빛나는 띠가 도약 지점입니다. 띠에 들어서면 뛰세요. 연습에서는 체력이 줄지 않아요.'; }
+  if (step === 'light') { title = '공중의 빛을 모으세요'; body = '빛 아래에서 점프해 몸으로 닿으면 됩니다. 장면마다 하나씩, 모두 네 개.'; }
+  if (step === 'done') { title = '좋아요. 이제 관동의 길로!'; body = '체력은 셋. 놓친 빛은 길 끝에서 되찾을 수 있습니다.'; }
+  return <div className="gw-tutorial" role="status" aria-live="polite">
+    <ol className="gw-steps">{steps.map((s, i) => <li key={s.id} className={i < now ? 'gw-done' : i === now ? 'gw-on' : ''}>{s.label}</li>)}</ol>
+    <h2>{title}</h2>
+    <p>{body}</p>
+    {step !== 'done' && <button className="gw-text-btn" onClick={onSkip}>연습 건너뛰기</button>}
+  </div>;
 }
 
 export default function Gangwon({ onComplete, onExit }: GameProps) {
-  const host = useRef<HTMLDivElement>(null), canvas=useRef<HTMLCanvasElement>(null);
-  const callbacks=useRef({onComplete,onExit});
-  callbacks.current={onComplete,onExit};
-  const actions=useRef<Actions>();
-  const [view,setView]=useState(()=>display(empty()));
-  const startButton=useRef<HTMLButtonElement>(null);
-  useEffect(()=>{
-    const el=host.current!, board=canvas.current!;
-    const art=loadArt();
-    const media=window.matchMedia('(prefers-reduced-motion: reduce)');
-    let audio: LocalAudio | undefined, frame=0, closed=false, signaled=false, lastBucket=-1;
-    const createRun=()=>new Run(event=>{
-      el.dispatchEvent(new CustomEvent(event.name, {detail:event.detail,bubbles:true}));
-    }, cue=>audio?.cue(cue));
-    let run=createRun();
-    const draw=()=>paint(board,art,run,media.matches);
-    const size=()=>{
-      const rect=el.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
-      board.width=Math.max(1,Math.round(rect.width*dpr));board.height=Math.max(1,Math.round(rect.height*dpr));draw();
+  const host = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
+  const callbacks = useRef({ onComplete, onExit });
+  callbacks.current = { onComplete, onExit };
+  const actions = useRef<Actions>();
+  const [view, setView] = useState<View>(() => snapshot(new Run(() => {}, () => {})));
+  const [seenTutorial] = useState(() => { try { return localStorage.getItem(TUTORIAL_KEY) === '1'; } catch { return false; } });
+  const startButton = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const el = host.current!, board = canvas.current!;
+    const art = loadArt();
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let audio: LocalAudio | undefined, frame = 0, closed = false, signaled = false, sig = '';
+    const createRun = () => new Run(event => {
+      el.dispatchEvent(new CustomEvent(event.name, { detail: event.detail, bubbles: true }));
+    }, cue => audio?.cue(cue));
+    let run = createRun();
+    const draw = () => paint(board, art, run, media.matches);
+    const sync = () => { const v = snapshot(run), s = signature(v); if (s !== sig) { sig = s; setView(v); } };
+    const size = () => {
+      const rect = el.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+      board.width = Math.max(1, Math.round(rect.width * dpr)); board.height = Math.max(1, Math.round(rect.height * dpr)); draw();
     };
-    const ro=new ResizeObserver(size);ro.observe(el);size();
-    const stop=()=>{cancelAnimationFrame(frame);audio?.close();audio=undefined;};
-    const sync=()=>{lastBucket=Math.floor(run.time*10);setView(display(run));};
-    const tick=()=>{
-      if(closed || run.status!=='playing') return;
+    const ro = new ResizeObserver(size); ro.observe(el); size();
+    // 그림이 로드되는 대로 대기 화면을 다시 그린다
+    [...art.vistas, ...art.paths].forEach(i => i.addEventListener('load', () => { if (!run.live) draw(); }, { once: true }));
+    const stopAudio = () => { audio?.close(); audio = undefined; };
+    const loop = () => {
+      frame = 0;
+      if (closed || !run.live) return;
       run.advance(performance.now());
       draw();
-      if(run.status!=='playing'){
-        stop();sync();
-        if(run.status==='cleared' && !signaled) {signaled=true;callbacks.current.onComplete();}
+      if (run.status === 'cleared' || run.status === 'failed') {
+        sync();
+        if (run.status === 'cleared' && !signaled) {
+          signaled = true;
+          const stars = run.collected.size === 4 ? 3 : run.collected.size >= 2 ? 2 : 1;
+          window.setTimeout(() => { stopAudio(); callbacks.current.onComplete({ stars, score: run.collected.size }); }, 350);
+        } else stopAudio();
         return;
       }
-      audio?.update(run.time);
-      if(Math.floor(run.time*10)!==lastBucket) sync();
-      if(!document.hidden) frame=requestAnimationFrame(tick);
+      if (run.status === 'playing') audio?.update(run.time);
+      sync();
+      frame = requestAnimationFrame(loop);
     };
-    const start=(rate: PlaybackRate)=>{
-      if(closed || run.status!=='ready') return;
-      audio=new LocalAudio();audio.start();
-      run.start(performance.now(), rate);el.focus({preventScroll:true});sync();tick();
+    const kick = () => { if (!frame) frame = requestAnimationFrame(loop); };
+    const begin = (tutorial: boolean) => {
+      if (closed || run.status !== 'ready') return;
+      if (!audio) { audio = new LocalAudio(); audio.start(); }
+      run.begin(performance.now(), tutorial); sync(); kick();
     };
-    const reset=()=>{
-      if(closed || (run.status!=='failed' && run.status!=='timeout')) return;
-      stop();run=createRun();signaled=false;sync();draw();
+    const skip = () => {
+      run.skipTutorial();
+      try { localStorage.setItem(TUTORIAL_KEY, '1'); } catch { /* 저장 불가 환경 */ }
+      sync();
     };
-    const exit=()=>{
-      if(closed || signaled) return;
-      signaled=true;run.exit();stop();callbacks.current.onExit();
+    const retry = () => {
+      if (closed || run.status !== 'failed') return;
+      cancelAnimationFrame(frame); frame = 0; stopAudio();
+      run = createRun(); signaled = false; sig = '';
+      begin(false);
     };
-    const jump=()=>{
-      if(run.status!=='playing') return;
-      // Let the frame loop own terminal transitions and the outward callback.
-      cancelAnimationFrame(frame);tick();
-      if(run.status==='playing') run.jump();
+    const exit = () => {
+      if (closed || signaled) return;
+      signaled = true; run.exit(); cancelAnimationFrame(frame); stopAudio(); callbacks.current.onExit();
     };
-    const visibility=()=>{
-      cancelAnimationFrame(frame);audio?.hidden(document.hidden);
-      if(!document.hidden && run.status==='playing') tick();
+    const jump = () => {
+      if (!run.live) return;
+      if (run.paused) return;
+      if (run.status === 'playing' && run.time >= FINALE_CARD) { run.finishNow(); return; }
+      run.jump();
     };
-    document.addEventListener('visibilitychange',visibility);
-    actions.current={start,reset,exit,jump};
-    return ()=>{closed=true;signaled=true;run.exit();stop();ro.disconnect();
-      document.removeEventListener('visibilitychange',visibility);actions.current=undefined;};
-  },[]);
-  useEffect(()=>{
-    if(view.status==='ready') startButton.current?.focus({preventScroll:true});
-  },[view.status]);
-  const {status,t}=view, index=sceneAt(t), place=scenes[index];
-  const progress=Math.min(100,Math.floor(t*100/55));
-  const live=status==='playing';
-  const next=hazards.find(h=>h.at>=t);
-  const lead=next?next.at-t:Infinity;
-  function keydown(e:React.KeyboardEvent<HTMLDivElement>){
-    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();actions.current?.exit();return;}
-    if(e.code!=='Space' && e.key!=='ArrowUp') return;
-    if((e.target as HTMLElement).closest('button')) return;
-    e.preventDefault();e.stopPropagation();
-    if(e.repeat) return;
-    if(live) actions.current?.jump();
-    else if(status==='ready') actions.current?.start(2);
-  }
+    const pause = (v: boolean) => {
+      if (!run.live || run.paused === v) return;
+      run.setPaused(v, performance.now()); audio?.hidden(v); sync();
+    };
+    const finish = () => run.finishNow();
+    const visibility = () => { if (document.hidden) pause(true); };
+    document.addEventListener('visibilitychange', visibility);
+    const blur = () => pause(true);
+    window.addEventListener('blur', blur);
+    const keydown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (target.closest('input, textarea, select')) return;
+      if (e.key === 'Escape') {
+        if (!run.live) return;
+        e.preventDefault(); pause(!run.paused); return;
+      }
+      if (e.code !== 'Space' && e.key !== 'ArrowUp') return;
+      if (target.closest('button') && (!run.live || run.paused)) return;
+      e.preventDefault();
+      if (e.repeat) return;
+      if (run.status === 'ready') begin(!seenTutorial);
+      else jump();
+    };
+    window.addEventListener('keydown', keydown);
+    actions.current = { begin, skip, retry, exit, jump, pause, finish };
+    return () => {
+      closed = true; signaled = true; run.exit(); cancelAnimationFrame(frame); stopAudio(); ro.disconnect();
+      document.removeEventListener('visibilitychange', visibility);
+      window.removeEventListener('blur', blur);
+      window.removeEventListener('keydown', keydown);
+      actions.current = undefined;
+    };
+  }, [seenTutorial]);
+
+  useEffect(() => {
+    if (view.status === 'ready') startButton.current?.focus({ preventScroll: true });
+    if (view.status === 'playing' && !seenTutorial) { try { localStorage.setItem(TUTORIAL_KEY, '1'); } catch { /* 무시 */ } }
+  }, [view.status, seenTutorial]);
+
+  const { status, t, clock } = view;
+  const tutorial = status === 'tutorial';
+  const playing = status === 'playing';
+  const live = tutorial || playing;
+  const index = sceneAt(t), place = scenes[index];
+  const progress = Math.min(100, Math.round(t * 100 / PHYSICS_END));
+  const recentHit = view.hitReason && clock - view.lastHit < 1.6 && view.lastHit > 0;
+  const text = playing ? caption(t) : '';
+  const finale = playing && t >= FINALE_CARD;
+
   return <div className="gangwon-game" ref={host} tabIndex={-1} role="region" aria-label="관동의 길" data-status={status}
-    onKeyDown={keydown} onPointerDown={e=>{
-      if(!live || !e.isPrimary || e.button!==0 || (e.target as HTMLElement).closest('button')) return;
-      e.preventDefault();host.current?.focus({preventScroll:true});actions.current?.jump();
+    onPointerDown={e => {
+      if (!live || view.paused || !e.isPrimary || e.button !== 0 || (e.target as HTMLElement).closest('button')) return;
+      e.preventDefault(); actions.current?.jump();
     }}>
-    <canvas ref={canvas} aria-label="동해를 따라 자동으로 달리는 탐험가와 점프로 넘을 장애물"/>
-    {status==='ready' && <div className="gw-opening" style={{backgroundImage:'url('+vistas[0]+')'}}>
-      <div className="gw-opening-ink"/>
+    <canvas ref={canvas} aria-label="동해안을 따라 달리는 탐험가와 장애물" />
+
+    {status === 'ready' && <div className="gw-opening" style={{ backgroundImage: 'url(' + vistas[0] + ')' }}>
+      <div className="gw-opening-ink" />
       <div className="gw-intro">
-        <p className="gw-author"><span/> 정철 · 관동별곡</p>
+        <p className="gw-author"><span /> 정철 · 관동별곡</p>
         <h1>관동의 길</h1>
-        <p className="gw-lede">「네 풍경의 빛을 모으면,<br/>심청에게 닿을 수 있을까?」</p>
-        <div className="gw-start-options" role="group" aria-label="여정 속도 선택">
-          <button ref={startButton} className="gw-primary" onClick={()=>actions.current?.start(2)}>2배속 시작</button>
-          <button className="gw-secondary" onClick={()=>actions.current?.start(1)}>1배속 시작</button>
+        <p className="gw-lede">정철이 걸었던 동해안 팔경에는 아직 그때의 빛이 남아 있다.<br />네 풍경의 빛을 모으면, 첫 번째 꽃잎이 깨어난다.</p>
+        <ul className="gw-rules">
+          <li><b>달리기는 자동</b><span>점프만 하면 됩니다</span></li>
+          <li><b>체력 셋</b><span>바위와 파도에 세 번 부딪히면 실패</span></li>
+          <li><b>빛 네 개</b><span>끝까지 달리면 클리어 · 놓친 빛은 끝에서 되찾음</span></li>
+        </ul>
+        <div className="gw-start-options">
+          <button ref={startButton} className="gw-primary" onClick={() => actions.current?.begin(!seenTutorial)}>{seenTutorial ? '바로 출발' : '연습하고 출발'}</button>
+          {seenTutorial && <button className="gw-secondary" onClick={() => actions.current?.begin(true)}>연습 다시 하기</button>}
         </div>
-        <p className="gw-keys"><kbd>Space</kbd><span>/</span><kbd>↑</kbd><span>또는 클릭·탭으로 점프</span></p>
+        <p className="gw-keys"><kbd>Space</kbd><kbd>↑</kbd><span>또는 클릭으로 점프</span><span className="gw-dot" /><kbd>Esc</kbd><span>일시정지</span></p>
       </div>
       <div className="gw-itinerary" aria-label="여정 순서">
-        {scenes.map((s,i)=><div key={s.fragment}><img src={icons[i]} alt=""/><span>{s.short}</span></div>)}
+        {scenes.map((s, i) => <div key={s.fragment}><img src={icons[i]} alt="" /><span>{s.short}</span></div>)}
       </div>
     </div>}
-    {live && <>
-      <div className="gw-play-shade"/>
+
+    {live && <div className="gw-play-shade" />}
+    {tutorial && <TutorialPanel step={view.step} clears={view.clears} onSkip={() => actions.current?.skip()} />}
+
+    {playing && !finale && <>
       <div className="gw-place" key={index}>
-        <span className="gw-small">{t<3?'동해의 새벽':(index===3?'경북 울진 · ':'')+place.theme}</span>
-        <h2>{t<3?'관동으로':place.place}</h2>
+        <span className="gw-small">{place.theme}</span>
+        <h2>{place.place}</h2>
       </div>
-      <div className="gw-hud">
-        <div className="gw-life" aria-label={'남은 하트 '+view.hearts+'개'}>{[0,1,2].map(i=><Heart key={i} full={i<view.hearts}/>)}</div>
-        <div className="gw-readout"><span>단서</span><b>{view.count}<small> / 4</small></b></div>
-        <div className="gw-readout"><span>남은 시간 · {view.rate}배속</span><b>{Math.max(0, Math.ceil((55-t)/view.rate))}<small> 초</small></b></div>
+      <div className="gw-hud" aria-label="상태">
+        <div className="gw-life" aria-label={'남은 체력 ' + view.hearts}>{[0, 1, 2].map(i => <Heart key={i} full={i < view.hearts} />)}</div>
+        <div className="gw-lights" aria-label={'모은 빛 ' + view.direct + '개'}>
+          {scenes.map((s, i) => <img key={s.fragment} src={icons[i]} alt="" className={view.taken[i] ? 'gw-got' : ''} />)}
+        </div>
       </div>
-      {next && view.grounded && lead>0 && lead<=1.18 && <div className={'gw-jump-hint '+(lead<=.63?'gw-now':'')}>{lead<=.63?'지금 점프':'점프 준비'}</div>}
-      {view.pickup>=0 && t-view.pickupTime<1.4 && <div className="gw-pickup" key={view.pickup} aria-live="polite"><img src={icons[view.pickup]} alt=""/>{scenes[view.pickup].name} 획득</div>}
-      <PlaceLine t={t} assisted={view.assisted.length}/>
-      {t>=53 && <div className="gw-literary"><small>여정의 끝 · 관동별곡</small><h2>달빛에 담긴 백련화</h2><p>{finishText}</p></div>}
-      <div className="gw-progress" aria-label={'여정 진행률 '+progress+'%'}>
-        <div className="gw-track"><div style={{width:progress+'%'}}/>{scenes.map(s=><i key={s.fragment} className={t>=s.start?'gw-passed':''} style={{left:(s.start/55*100)+'%'}}/>)}</div><span>{progress}%</span>
+      <div className="gw-progress" aria-label={'여정 진행률 ' + progress + '%'}>
+        <div className="gw-track"><div style={{ width: progress + '%' }} />{scenes.map(s => <i key={s.fragment} className={t >= s.start ? 'gw-passed' : ''} style={{ left: (s.start / PHYSICS_END * 100) + '%' }} title={s.short} />)}</div>
       </div>
     </>}
-    {(status==='failed' || status==='timeout') && <div className="gw-veil"><div className="gw-outcome" role="status">
-      <p className="gw-author"><span/>{place.place} · 여정 중단</p>
-      <h2>{status==='failed'?'발걸음이 멎었다':'여정의 시간이 다했다'}</h2>
-      <p>{status==='failed'?'세 번 부딪혀 길을 놓쳤다. 장애물 앞에서 한 박자 먼저 뛰어 보자.':(59/view.rate)+'초가 지났다. 처음 풍경에서 다시 길을 이을 수 있다.'}</p>
-      <div className="gw-outcome-actions"><button className="gw-primary" onClick={()=>actions.current?.reset()}>재도전 <span>↻</span></button>
-      <button className="gw-secondary" onClick={()=>actions.current?.exit()}>나가기</button></div>
+
+    {live && !finale && view.pickup >= 0 && clock - view.pickupTime < 1.4 && view.pickupTime > 0 && <div className="gw-pickup" key={view.pickupTime} aria-live="polite"><img src={icons[view.pickup]} alt="" />{scenes[view.pickup].name}</div>}
+    {live && recentHit && view.hitReason && <div className="gw-hit" key={view.lastHit} role="status">{hitCopy[view.hitReason]}</div>}
+    {playing && !recentHit && text && <div className="gw-caption" key={text}>{text}</div>}
+    {playing && t >= PHYSICS_END && t < FINALE_CARD && <div className="gw-caption">{view.count - view.direct > 0 ? '길에 남았던 빛 ' + (view.count - view.direct) + '개가 뒤따라온다.' : '관동의 네 풍경이 하나의 빛으로 이어졌다.'}</div>}
+
+    {finale && <div className="gw-literary" role="status" onPointerDown={() => actions.current?.finish()}>
+      <small>여정의 끝 · 관동별곡</small>
+      <h2>달빛에 핀 백련화</h2>
+      <p>{finishText}</p>
+      <p className="gw-tally">직접 모은 빛 {view.direct} / 4</p>
+      <span className="gw-continue">{t >= 50.4 ? '클릭하거나 Space로 계속' : ''}</span>
+      <div className="gw-timer" style={{ animationDuration: (RUN_END - FINALE_CARD) + 's' }} />
+    </div>}
+
+    {view.paused && live && <div className="gw-veil"><div className="gw-outcome" role="dialog" aria-label="일시정지">
+      <p className="gw-author"><span />일시정지</p>
+      <h2>잠시 숨을 고르자</h2>
+      <div className="gw-outcome-actions">
+        <button className="gw-primary" autoFocus onClick={() => actions.current?.pause(false)}>계속하기</button>
+        <button className="gw-secondary" onClick={() => actions.current?.exit()}>지도로 나가기</button>
+      </div>
+    </div></div>}
+
+    {status === 'failed' && <div className="gw-veil"><div className="gw-outcome" role="alertdialog" aria-label="실패">
+      <p className="gw-author"><span />{place.place}에서</p>
+      <h2>발걸음이 멎었다</h2>
+      <p>{view.hitReason ? hitCopy[view.hitReason] : '장애물에 세 번 부딪혔어요.'} 다시 달리면 연습 없이 바로 출발합니다.</p>
+      <div className="gw-outcome-actions">
+        <button className="gw-primary" autoFocus onClick={() => actions.current?.retry()}>다시 달리기</button>
+        <button className="gw-secondary" onClick={() => actions.current?.exit()}>지도로</button>
+      </div>
     </div></div>}
   </div>;
 }

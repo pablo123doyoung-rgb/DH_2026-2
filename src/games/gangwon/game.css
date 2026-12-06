@@ -63,3 +63,33 @@
 
 
 .gangwon-game .gw-start-options .gw-secondary{background:#112b39b8}
+
+/* ---- v7: 규칙 요약 · 튜토리얼 · 판정 피드백 · HUD ---- */
+.gangwon-game .gw-rules{display:flex;gap:1.6em;list-style:none;margin:2.4cqh 0 0;padding:0;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:clamp(10px,min(1.15cqw,2.8cqh),16px);color:#f1e5cc}
+.gangwon-game .gw-rules li{display:flex;flex-direction:column;gap:.2em;padding-left:.8em;border-left:1px solid #e9d3a466}
+.gangwon-game .gw-rules b{color:#ffe0aa;font-weight:700}
+.gangwon-game .gw-rules span{opacity:.86}
+.gangwon-game .gw-dot{width:3px;height:3px;border-radius:50%;background:#f1e7d480;margin:0 .4em}
+.gangwon-game .gw-tutorial{position:absolute;top:6%;left:50%;transform:translateX(-50%);width:min(56%,720px);padding:2.2cqh 2.4cqw;text-align:center;background:#0f2633e6;border:1px solid #d9c18f80;border-radius:4px;box-shadow:0 10px 40px #04121a80;animation:gw-show .3s ease both}
+.gangwon-game .gw-tutorial h2{font-size:clamp(16px,min(2.3cqw,5.4cqh),34px);letter-spacing:-.04em;margin:.3em 0 .25em;color:#fff3da}
+.gangwon-game .gw-tutorial p{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:clamp(11px,min(1.3cqw,3.1cqh),18px);line-height:1.55;color:#eee2c8;word-break:keep-all}
+.gangwon-game .gw-steps{display:flex;justify-content:center;gap:.5em;list-style:none;margin:0;padding:0;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:clamp(9px,min(1cqw,2.4cqh),14px)}
+.gangwon-game .gw-steps li{padding:.2em .8em;border-radius:999px;border:1px solid #e9d3a440;color:#d9ccb0}
+.gangwon-game .gw-steps .gw-on{background:#f3d49c;color:#16303b;border-color:#f3d49c;font-weight:700}
+.gangwon-game .gw-steps .gw-done{color:#9fd8bf;border-color:#9fd8bf80}
+.gangwon-game .gw-text-btn{margin-top:1.2cqh;background:none;border:0;color:#e9d7b0;text-decoration:underline;text-underline-offset:3px;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:clamp(10px,min(1.05cqw,2.5cqh),15px)}
+.gangwon-game .gw-hit{position:absolute;left:50%;top:22%;transform:translateX(-50%);padding:.55em 1.2em;border-radius:3px;background:#5a2321e8;border:1px solid #f0a99a90;color:#ffeae2;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-weight:600;font-size:clamp(11px,min(1.4cqw,3.3cqh),20px);pointer-events:none;animation:gw-show .2s ease both;white-space:nowrap}
+.gangwon-game .gw-caption{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);max-width:70%;text-align:center;padding:.4em 1.1em;color:#fff4dc;background:#0c222ec2;border-radius:3px;font-size:clamp(12px,min(1.55cqw,3.7cqh),22px);line-height:1.5;word-break:keep-all;pointer-events:none;animation:gw-show .5s ease both}
+.gangwon-game .gw-lights{display:flex;gap:.45em}
+.gangwon-game .gw-lights img{width:clamp(18px,min(2.3cqw,5.2cqh),32px);height:auto;aspect-ratio:1;border-radius:50%;border:1px solid #e9d3a450;background:#0f263399;opacity:.35;filter:grayscale(1);transition:opacity .3s,filter .3s,transform .3s}
+.gangwon-game .gw-lights img.gw-got{opacity:1;filter:none;border-color:#f3d49c;transform:scale(1.08)}
+.gangwon-game .gw-heart{width:clamp(16px,min(2cqw,4.6cqh),28px);height:auto;fill:#2a3a44;stroke:#e9d3a480;stroke-width:1.4}
+.gangwon-game .gw-heart.gw-full{fill:#e06a5c;stroke:#ffd9c9}
+.gangwon-game .gw-life{display:flex;gap:.3em}
+.gangwon-game .gw-hud{display:flex;align-items:center;gap:1.4em}
+.gangwon-game .gw-literary{cursor:pointer;animation:gw-show .6s ease both}
+.gangwon-game .gw-tally{margin-top:.6em;color:#f3d49c;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-weight:600}
+.gangwon-game .gw-continue{display:block;min-height:1.4em;margin-top:.8em;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:clamp(9px,min(1cqw,2.4cqh),14px);color:#d9ccb0}
+.gangwon-game .gw-timer{height:2px;margin-top:.6em;background:#f3d49c;transform-origin:left;animation:gw-timer linear both}
+@keyframes gw-timer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.gangwon-game .gw-tutorial,.gangwon-game .gw-hit,.gangwon-game .gw-caption{animation:none}}
