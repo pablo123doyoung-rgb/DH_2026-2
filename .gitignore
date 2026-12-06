@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.env*.local
+# Generated single-file offline build (npm run build:offline), ~29MB
+PLAY.html

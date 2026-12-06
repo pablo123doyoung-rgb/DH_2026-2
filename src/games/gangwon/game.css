@@ -1,0 +1,94 @@
+.gangwon-game{position:relative;width:100%;height:100%;min-height:0;isolation:isolate;overflow:hidden;outline:none;container-type:size;background:#15343f;color:#fff1d7;font-family:"Nanum Myeongjo","Noto Serif CJK KR","Batang",Georgia,"Nanum Myeongjo",serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.gangwon-game *{box-sizing:border-box}
+.gangwon-game canvas,.gangwon-game .gw-opening,.gangwon-game .gw-opening-ink,.gangwon-game .gw-play-shade,.gangwon-game .gw-veil{position:absolute;inset:0;width:100%;height:100%}
+.gangwon-game canvas{display:block}
+.gangwon-game h1,.gangwon-game h2,.gangwon-game p{margin:0}
+.gangwon-game button{font:inherit;cursor:pointer;touch-action:manipulation}
+.gangwon-game button:focus-visible{outline:2px solid #ffe1a9;outline-offset:4px}
+.gangwon-game .gw-opening{background-size:cover;background-position:center 48%}
+.gangwon-game .gw-opening-ink{background:linear-gradient(90deg,rgba(8,27,33,.88) 0%,rgba(9,28,32,.69) 24%,rgba(12,28,34,.12) 62%,transparent 82%),linear-gradient(0deg,#112d3af5 0%,#152b3b82 15%,transparent 39%)}
+.gangwon-game .gw-intro{position:absolute;left:7.4%;top:12%;bottom:22%;display:flex;align-items:flex-start;justify-content:center;flex-direction:column}
+.gangwon-game .gw-author,.gangwon-game .gw-small,.gangwon-game .gw-keys,.gangwon-game .gw-readout,.gangwon-game .gw-jump-hint,.gangwon-game .gw-pickup,.gangwon-game .gw-progress,.gangwon-game .gw-literary small{font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+.gangwon-game .gw-author{display:flex;align-items:center;gap:1em;color:#f4d4a6;font-weight:600;font-size:clamp(11px,min(1.45cqw,3.3cqh),19px);letter-spacing:.13em}
+.gangwon-game .gw-author>span{width:2.15em;height:1px;background:currentColor}
+.gangwon-game .gw-intro h1{font-size:clamp(34px,min(8.4cqw,18.4cqh),120px);font-weight:600;line-height:1.25;letter-spacing:-.085em;margin:.11em 0 .14em -.06em;color:#fff2d5;text-shadow:0 3px 24px #15282935}
+.gangwon-game .gw-lede{font-size:clamp(12px,min(1.77cqw,4.1cqh),25px);line-height:1.63;color:#f6e9d2;letter-spacing:-.025em}
+.gangwon-game .gw-primary,.gangwon-game .gw-secondary{display:inline-flex;align-items:center;justify-content:center;gap:1.6em;min-height:2.75em;padding:.63em 1.45em;font-size:clamp(12px,min(1.55cqw,3.6cqh),23px);border:1px solid #dfcda5;border-radius:3px;background:#f1dfb9;color:#233a39;font-weight:700;line-height:1.25;box-shadow:0 3px 14px #09202a28}
+.gangwon-game .gw-primary:hover{background:#fff0cf}
+.gangwon-game .gw-primary span{font:normal 1.25em/1 Georgia,"Nanum Myeongjo",serif}
+.gangwon-game .gw-start-options{display:flex;align-items:center;gap:.75em;margin-top:clamp(9px,4cqh,34px)}
+.gangwon-game .gw-keys{display:flex;align-items:center;gap:.48em;font-size:clamp(9px,min(1.05cqw,2.65cqh),15px);color:#f1e7d4;margin-top:1.45cqh}
+.gangwon-game kbd{font:inherit;font-weight:600;border:1px solid #f5e7c977;background:#122a3680;border-radius:3px;padding:.12em .42em}
+.gangwon-game .gw-itinerary{position:absolute;left:7.4%;right:7.4%;bottom:7.5%;display:flex;align-items:center;gap:0;color:#ffedcd}
+.gangwon-game .gw-itinerary>div{display:flex;align-items:center;gap:.6em;flex:1;font-size:clamp(11px,min(1.54cqw,3.55cqh),23px);white-space:nowrap}
+.gangwon-game .gw-itinerary>div:not(:last-child):after{content:"";height:1px;flex:1;margin:0 1.35em 0 .65em;background:linear-gradient(90deg,#f1dfb180,#f1dfb12a)}
+.gangwon-game .gw-itinerary>div:last-child{flex:none}
+.gangwon-game .gw-itinerary img{width:2.05em;height:2.05em;border:1px solid #edd4a878;border-radius:50%;background:#142e38a6}
+.gangwon-game .gw-play-shade{pointer-events:none;background:linear-gradient(180deg,#0d263b75,transparent 25%,transparent 78%,#0a202d83)}
+.gangwon-game .gw-place{position:absolute;top:5.5%;left:4%;pointer-events:none;color:#fff5dd;text-shadow:0 1px 6px #0a1e28,0 1px 18px #102f36;animation:gw-show .36s ease both}
+.gangwon-game .gw-small{font-size:clamp(10px,min(1.25cqw,3.2cqh),18px);letter-spacing:.07em;font-weight:600}
+.gangwon-game .gw-place h2{font-size:clamp(20px,min(3.85cqw,8.7cqh),55px);line-height:1.22;letter-spacing:-.065em}
+.gangwon-game .gw-hud{position:absolute;right:3.5%;top:5.6%;display:flex;align-items:center;gap:1.1em;border:1px solid #e9dfc936;padding:.65em 1.05em;background:#112a35dd;border-radius:4px;color:#f4e8ce;font-size:clamp(10px,min(1.23cqw,3cqh),19px);pointer-events:none}
+.gangwon-game .gw-life{display:flex;gap:.13em}
+.gangwon-game .gw-heart{width:1.3em;fill:#ffffff17;stroke:#e2d3bd86;stroke-width:1.3}
+.gangwon-game .gw-heart.gw-full{fill:#f0aa94;stroke:#f9c6ac}
+.gangwon-game .gw-readout{border-left:1px solid #e5d8be4a;padding-left:1em;line-height:1.18;font-variant-numeric:tabular-nums}
+.gangwon-game .gw-readout>span{display:block;font-size:.78em;color:#ded6bf}
+.gangwon-game .gw-readout b{font-size:1.22em}
+.gangwon-game .gw-readout small{font-size:.71em;font-weight:500}
+.gangwon-game .gw-caption,.gangwon-game .gw-pickup,.gangwon-game .gw-jump-hint{position:absolute;pointer-events:none;width:max-content;max-width:86%;left:50%;transform:translateX(-50%);text-align:center}
+.gangwon-game .gw-caption{bottom:7%;font-size:clamp(11px,min(1.55cqw,3.8cqh),23px);padding:.32em 1.2em;color:#fff4df;background:linear-gradient(90deg,transparent,#17303ac7 13%,#17303ac7 87%,transparent);text-shadow:0 1px 3px #172c34;line-height:1.5}
+.gangwon-game .gw-pickup{top:19%;display:flex;align-items:center;gap:.4em;padding:.3em .9em .3em .47em;border-radius:99px;background:#153342d9;color:#fff2ce;font-size:clamp(11px,min(1.3cqw,3.4cqh),19px);animation:gw-show .18s ease}
+.gangwon-game .gw-pickup img{width:1.7em}
+.gangwon-game .gw-jump-hint{left:22%;bottom:48%;font-weight:700;background:#1c3445df;color:#fff1d8;border:1px solid #e7dab05e;border-radius:3px;padding:.22em .64em;font-size:clamp(10px,min(1.25cqw,3cqh),17px)}
+.gangwon-game .gw-now{background:#f0d49c;color:#233c42}
+.gangwon-game .gw-progress{display:flex;align-items:center;gap:1em;position:absolute;bottom:2.2%;left:3.8%;right:3.8%;font-size:clamp(9px,min(1.02cqw,2.4cqh),14px);font-variant-numeric:tabular-nums;color:#fff3d4;text-shadow:0 1px 2px #10222d}
+.gangwon-game .gw-track{position:relative;height:2px;background:#e7e5cd61;flex:1}
+.gangwon-game .gw-track>div{height:100%;background:#f3d49c}
+.gangwon-game .gw-track i{position:absolute;top:50%;width:6px;height:6px;background:#28434a;border:1px solid #ddd0ac;transform:translate(-50%,-50%) rotate(45deg)}
+.gangwon-game .gw-track .gw-passed{background:#f3d49c}
+.gangwon-game .gw-literary,.gangwon-game .gw-outcome{color:#fcf2db;background:#122d38f2;border:1px solid #ceb98b77;border-radius:3px}
+.gangwon-game .gw-literary{position:absolute;left:16%;right:16%;top:24%;padding:2.9cqh 3.1cqw;text-align:center}
+.gangwon-game .gw-literary small{color:#ddca9f;font-size:clamp(9px,2.4cqh,15px);letter-spacing:.12em}
+.gangwon-game .gw-literary h2,.gangwon-game .gw-outcome h2{margin:.14em 0 .4em;line-height:1.2;letter-spacing:-.06em;font-size:clamp(20px,min(3.5cqw,8.1cqh),55px);font-weight:600}
+.gangwon-game .gw-literary p,.gangwon-game .gw-outcome p:not(.gw-author){font-size:clamp(11px,min(1.45cqw,3.6cqh),21px);line-height:1.7;word-break:keep-all}
+.gangwon-game .gw-veil{background:#081b2a9c;display:grid;place-items:center}
+.gangwon-game .gw-outcome{max-width:79%;padding:4cqh 3.5cqw}
+.gangwon-game .gw-outcome h2{margin-top:.45em}
+.gangwon-game .gw-outcome-actions{display:flex;gap:1em;margin-top:2.7cqh}
+.gangwon-game .gw-secondary{background:transparent;border-color:#e3d5b276;color:#fff3d6}
+@keyframes gw-show{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.gangwon-game .gw-place,.gangwon-game .gw-pickup{animation:none}}
+@container (max-height: 240px){.gangwon-game .gw-intro{top:4%;bottom:19%}.gangwon-game .gw-lede{line-height:1.3}.gangwon-game .gw-itinerary{bottom:4%}.gangwon-game .gw-start-options{margin-top:5px}.gangwon-game .gw-keys{margin-top:3px}.gangwon-game .gw-intro h1{font-size:clamp(24px,16cqh,38px)}}
+
+
+.gangwon-game .gw-start-options .gw-secondary{background:#112b39b8}
+
+/* ---- v7: 규칙 요약 · 튜토리얼 · 판정 피드백 · HUD ---- */
+.gangwon-game .gw-rules{display:flex;gap:1.6em;list-style:none;margin:2.4cqh 0 0;padding:0;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:clamp(10px,min(1.15cqw,2.8cqh),16px);color:#f1e5cc}
+.gangwon-game .gw-rules li{display:flex;flex-direction:column;gap:.2em;padding-left:.8em;border-left:1px solid #e9d3a466}
+.gangwon-game .gw-rules b{color:#ffe0aa;font-weight:700}
+.gangwon-game .gw-rules span{opacity:.86}
+.gangwon-game .gw-dot{width:3px;height:3px;border-radius:50%;background:#f1e7d480;margin:0 .4em}
+.gangwon-game .gw-hit{position:absolute;left:50%;top:22%;transform:translateX(-50%);padding:.55em 1.2em;border-radius:3px;background:#5a2321e8;border:1px solid #f0a99a90;color:#ffeae2;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-weight:600;font-size:clamp(11px,min(1.4cqw,3.3cqh),20px);pointer-events:none;animation:gw-show .2s ease both;white-space:nowrap}
+.gangwon-game .gw-caption{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);max-width:70%;text-align:center;padding:.4em 1.1em;color:#fff4dc;background:#0c222ec2;border-radius:3px;font-size:clamp(12px,min(1.55cqw,3.7cqh),22px);line-height:1.5;word-break:keep-all;pointer-events:none;animation:gw-show .5s ease both}
+.gangwon-game .gw-lights{display:flex;gap:.45em}
+.gangwon-game .gw-lights img{width:clamp(18px,min(2.3cqw,5.2cqh),32px);height:auto;aspect-ratio:1;border-radius:50%;border:1px solid #e9d3a450;background:#0f263399;opacity:.35;filter:grayscale(1);transition:opacity .3s,filter .3s,transform .3s}
+.gangwon-game .gw-lights img.gw-got{opacity:1;filter:none;border-color:#f3d49c;transform:scale(1.08)}
+.gangwon-game .gw-heart{width:clamp(16px,min(2cqw,4.6cqh),28px);height:auto;fill:#2a3a44;stroke:#e9d3a480;stroke-width:1.4}
+.gangwon-game .gw-heart.gw-full{fill:#e06a5c;stroke:#ffd9c9}
+.gangwon-game .gw-life{display:flex;gap:.3em}
+.gangwon-game .gw-hud{display:flex;align-items:center;gap:1.4em}
+.gangwon-game .gw-literary{cursor:pointer;animation:gw-show .6s ease both}
+.gangwon-game .gw-tally{margin-top:.6em;color:#f3d49c;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-weight:600}
+.gangwon-game .gw-continue{display:block;min-height:1.4em;margin-top:.8em;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:clamp(9px,min(1cqw,2.4cqh),14px);color:#d9ccb0}
+.gangwon-game .gw-timer{height:2px;margin-top:.6em;background:#f3d49c;transform-origin:left;animation:gw-timer linear both}
+@keyframes gw-timer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.gangwon-game .gw-hit,.gangwon-game .gw-caption{animation:none}}
+.gangwon-game .gw-pace{font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:.86em;color:#d9ccb0;white-space:nowrap}
+.gangwon-game .gw-pace b{color:#f3d49c;font-variant-numeric:tabular-nums}
+.gangwon-game .gw-combo{position:absolute;left:22%;top:30%;transform:translateX(-50%);pointer-events:none;font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#fff2ce;font-size:clamp(12px,min(1.4cqw,3.4cqh),20px);text-shadow:0 2px 10px #0b1d27;animation:gw-combo .5s ease-out both}
+.gangwon-game .gw-combo b{font-size:1.9em;color:#f3d49c;margin-right:.2em}
+.gangwon-game .gw-continue-btn{margin-top:.9em}
+@keyframes gw-combo{0%{opacity:0;transform:translate(-50%,8px) scale(.85)}40%{opacity:1;transform:translate(-50%,0) scale(1.12)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media (prefers-reduced-motion:reduce){.gangwon-game .gw-combo{animation:none}}
