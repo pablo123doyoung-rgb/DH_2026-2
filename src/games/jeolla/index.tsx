@@ -1,275 +1,331 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { GameProps } from '../../types/game';
-import { asset } from '../../assets';
+import { sound } from '../../state/audio';
 import './game.css';
 
 export const stageInfo = {
   work: '춘향전',
   title: '사랑의 박동',
-  description: '광한루에 남은 약속의 빛을 따라 리듬을 완성하고 생명의 맥박을 모으세요.',
-  controls: '빛의 파동이 중앙 목표 링에 닿는 순간 클릭하거나 Space 키를 누르세요.',
+  description: '광한루에 남은 약속의 빛을 따라 장단을 맞추고 생명의 맥박을 모으세요.',
+  controls: '빛 구슬이 왼쪽 판정 고리와 겹치는 순간 Space 키를 누르거나 클릭하세요. Esc는 일시정지입니다.',
 };
 
-type Phase = 'intro' | 'playing' | 'success' | 'failed' | 'interrupted';
-type Note = { id: number; hitAt: number; travel: number; phase: 'steady' | 'build' };
+type Phase = 'intro' | 'countin' | 'playing' | 'paused' | 'cleared' | 'success' | 'failed';
 type Result = 'perfect' | 'good' | 'miss';
-type Judged = { id: number; result: Result; delta: number | null; points: number };
+type Note = { id: number; at: number; section: 0 | 1 | 2 };
+type Mark = { result: Result; delta: number | null };
 
-// v18.0의 승인 전 시험 프로필을 그대로 분리해 사용한다.
-const PROFILE = {
-  duration: 40_000, activeFrom: 10_000, activeUntil: 35_000,
-  perfect: 110, good: 220, travel: 1_200, threshold: 45,
+const BEAT = 600;
+const COUNT_IN = BEAT * 4;
+const TRAVEL = 1_800;
+const PERFECT = 80;
+const GOOD = 160;
+const CATCH = 260;
+const GOAL = 45;
+const SECTIONS = ['약속의 선율', '깊어지는 마음', '고조되는 박동'] as const;
+
+const NOTES: Note[] = (() => {
+  const beats: Array<[number, 0 | 1 | 2]> = [];
+  for (let b = 0; b < 16; b += 2) beats.push([b, 0]);
+  for (let b = 16; b < 32; b++) beats.push([b, 1]);
+  for (let b = 32; b < 48; b++) { beats.push([b, 2]); if (b % 4 === 1) beats.push([b + .5, 2]); }
+  return beats.map(([b, section], id) => ({ id, at: COUNT_IN + b * BEAT, section }));
+})();
+const LIMIT = NOTES[NOTES.length - 1].at + 1_500;
+const MAX_POINTS = NOTES.length * 2;
+
+const fmt = (ms: number) => {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `00:${String(s).padStart(2, '0')}`;
 };
-const NOTES: Note[] = [
-  ...Array.from({ length: 13 }, (_, i) => ({
-    id: i, hitAt: 10_750 + i * 750, travel: PROFILE.travel, phase: 'steady' as const,
-  })),
-  ...Array.from({ length: 24 }, (_, i) => ({
-    id: i + 13, hitAt: 20_600 + i * 600, travel: PROFILE.travel, phase: 'build' as const,
-  })),
-];
-
-function judge(delta: number): { result: Result; points: number } {
-  const distance = Math.abs(delta);
-  if (distance <= PROFILE.perfect) return { result: 'perfect', points: 2 };
-  if (distance <= PROFILE.good) return { result: 'good', points: 1 };
-  return { result: 'miss', points: 0 };
-}
 
 export default function RegionalGame({ onComplete, onExit }: GameProps) {
   const [phase, setPhase] = useState<Phase>('intro');
-  const [elapsed, setElapsed] = useState(0);
-  const [points, setPoints] = useState(0);
-  const [judged, setJudged] = useState<Judged[]>([]);
-  const [feedback, setFeedback] = useState('준비가 되면 시작하세요');
-  const [lastResult, setLastResult] = useState<Result | null>(null);
-  const startAt = useRef(0);
-  const raf = useRef<number | null>(null);
+  const [now, setNow] = useState(0);
+  const [, force] = useState(0);
   const phaseRef = useRef<Phase>('intro');
-  const judgedRef = useRef<Map<number, Judged>>(new Map());
-  const pointsRef = useRef(0);
-  const completeRef = useRef(false);
-  const lastFrame = useRef(0);
-  const onCompleteRef = useRef(onComplete);
-  const onExitRef = useRef(onExit);
-  onCompleteRef.current = onComplete;
-  onExitRef.current = onExit;
+  const clock = useRef({ origin: 0, pausedAt: 0 });
+  const marks = useRef(new Map<number, Mark>());
+  const scheduled = useRef(new Set<number>());
+  const stats = useRef({ points: 0, combo: 0, best: 0, hits: 0 });
+  const feedback = useRef<{ text: string; tone: Result | 'early' | 'late' | 'idle'; at: number }>({ text: '', tone: 'idle', at: -1e9 });
+  const clearedAt = useRef(0);
+  const raf = useRef<number | null>(null);
+  const done = useRef(onComplete);
+  const leave = useRef(onExit);
+  done.current = onComplete;
+  leave.current = onExit;
 
-  const judgedIds = useMemo(() => new Set(judged.map(item => item.id)), [judged]);
-  const updatePhase = useCallback((next: Phase) => {
-    phaseRef.current = next;
-    setPhase(next);
-  }, []);
-
-  const addJudgment = useCallback((note: Note, result: Result, delta: number | null) => {
-    if (judgedRef.current.has(note.id)) return;
-    const earned = result === 'perfect' ? 2 : result === 'good' ? 1 : 0;
-    const item: Judged = { id: note.id, result, delta, points: earned };
-    judgedRef.current.set(note.id, item);
-    pointsRef.current += earned;
-    setPoints(pointsRef.current);
-    setJudged(Array.from(judgedRef.current.values()));
-    setLastResult(result);
-    setFeedback(result === 'perfect' ? '정확해요 · PERFECT' : result === 'good' ? '좋아요 · GOOD' : '박동을 놓쳤어요');
-  }, []);
+  const go = useCallback((next: Phase) => { phaseRef.current = next; setPhase(next); }, []);
+  const elapsed = () => performance.now() - clock.current.origin;
 
   const begin = useCallback(() => {
-    if (raf.current !== null) cancelAnimationFrame(raf.current);
-    judgedRef.current.clear();
-    pointsRef.current = 0;
-    completeRef.current = false;
-    setJudged([]); setPoints(0); setElapsed(0); setLastResult(null);
-    setFeedback('빛이 링에 닿는 순간을 맞춰 보세요');
-    startAt.current = performance.now();
-    lastFrame.current = startAt.current;
-    updatePhase('playing');
-  }, [updatePhase]);
+    sound.start();
+    marks.current.clear();
+    scheduled.current.clear();
+    stats.current = { points: 0, combo: 0, best: 0, hits: 0 };
+    feedback.current = { text: '', tone: 'idle', at: -1e9 };
+    clock.current.origin = performance.now();
+    setNow(0);
+    go('countin');
+  }, [go]);
 
-  const retry = useCallback(() => {
-    begin();
-  }, [begin]);
+  const record = useCallback((note: Note, result: Result, delta: number | null, t: number) => {
+    if (marks.current.has(note.id)) return;
+    marks.current.set(note.id, { result, delta });
+    const s = stats.current;
+    if (result === 'miss') {
+      s.combo = 0;
+      feedback.current = { text: '놓쳤어요', tone: 'miss', at: t };
+    } else {
+      s.points += result === 'perfect' ? 2 : 1;
+      s.hits++;
+      s.combo++;
+      s.best = Math.max(s.best, s.combo);
+      const lean = delta === null || result === 'perfect' ? '' : delta < 0 ? ' · 조금 빨라요' : ' · 조금 느려요';
+      feedback.current = { text: (result === 'perfect' ? '정확해요' : '좋아요') + lean, tone: result, at: t };
+      sound.tone(result === 'perfect' ? 1046.5 : 784, .22, .09, 0, 'triangle');
+    }
+    if (s.points >= GOAL && phaseRef.current === 'playing') {
+      clearedAt.current = t;
+      sound.effect('bloom');
+      go('cleared');
+    }
+  }, [go]);
 
-  const exit = useCallback(() => {
-    if (raf.current !== null) cancelAnimationFrame(raf.current);
-    raf.current = null;
-    updatePhase('interrupted');
-    onExitRef.current();
-  }, [updatePhase]);
+  const hit = useCallback(() => {
+    if (phaseRef.current !== 'playing') return;
+    const t = elapsed();
+    let target: Note | undefined;
+    let best = Infinity;
+    for (const n of NOTES) {
+      if (marks.current.has(n.id)) continue;
+      const d = Math.abs(t - n.at);
+      if (d < best) { best = d; target = n; }
+      if (n.at > t + CATCH) break;
+    }
+    if (!target || best > CATCH) {
+      feedback.current = { text: '빛 구슬이 고리에 닿을 때 눌러요', tone: 'idle', at: t };
+      force(v => v + 1);
+      return;
+    }
+    const delta = t - target.at;
+    const d = Math.abs(delta);
+    if (d <= PERFECT) record(target, 'perfect', delta, t);
+    else if (d <= GOOD) record(target, 'good', delta, t);
+    else {
+      record(target, 'miss', delta, t);
+      feedback.current = { text: delta < 0 ? '너무 빨라요' : '너무 늦었어요', tone: delta < 0 ? 'early' : 'late', at: t };
+    }
+  }, [record]);
+
+  const pause = useCallback(() => {
+    if (phaseRef.current !== 'playing' && phaseRef.current !== 'countin') return;
+    clock.current.pausedAt = performance.now();
+    go('paused');
+  }, [go]);
+
+  const resume = useCallback(() => {
+    if (phaseRef.current !== 'paused') return;
+    // 멈춘 시간만큼 기준점을 밀어 입력 판정이 어긋나지 않게 한다. 직전 박자는 다시 듣도록 1박 되감는다.
+    clock.current.origin += performance.now() - clock.current.pausedAt + BEAT;
+    scheduled.current.clear();
+    for (const id of marks.current.keys()) scheduled.current.add(id);
+    go(elapsed() < COUNT_IN ? 'countin' : 'playing');
+  }, [go]);
 
   useEffect(() => {
-    if (phase !== 'playing') return;
-    const frame = (now: number) => {
-      if (phaseRef.current !== 'playing') return;
-      // 탭 전환/장시간 프레임 정지에서 자동 진행 또는 숨은 성공을 허용하지 않는다.
-      if (now - lastFrame.current > 1_500) {
-        updatePhase('interrupted');
-        setFeedback('화면이 잠시 중단되어 리듬이 어긋났습니다. 다시 도전해 주세요.');
+    if (phase !== 'countin' && phase !== 'playing' && phase !== 'cleared') return;
+    const frame = () => {
+      const p = phaseRef.current;
+      if (p !== 'countin' && p !== 'playing' && p !== 'cleared') return;
+      const t = elapsed();
+
+      if (p === 'countin') {
+        const beat = Math.floor(t / BEAT);
+        if (beat >= 0 && beat < 4 && !scheduled.current.has(-1 - beat)) {
+          scheduled.current.add(-1 - beat);
+          sound.tone(beat === 3 ? 880 : 660, .12, .07, 0, 'square');
+        }
+        if (t >= COUNT_IN - 1) go('playing');
+      }
+
+      if (p === 'playing') {
+        // 박자음은 판정 시각보다 살짝 앞서 예약해 소리와 판정이 같은 순간에 맞도록 한다.
+        for (const n of NOTES) {
+          if (n.at - t > 120) break;
+          if (!scheduled.current.has(n.id) && n.at - t > -20) {
+            scheduled.current.add(n.id);
+            const delay = Math.max(0, (n.at - t) / 1000);
+            sound.tone(n.section === 2 ? 392 : 329.63, .18, .05, delay, 'sine');
+            sound.tone(n.section === 2 ? 196 : 164.81, .3, .04, delay, 'triangle');
+          }
+        }
+        for (const n of NOTES) {
+          if (n.at > t) break;
+          if (!marks.current.has(n.id) && t > n.at + GOOD) record(n, 'miss', null, t);
+        }
+        if (phaseRef.current === 'playing' && t >= LIMIT) {
+          go(stats.current.points >= GOAL ? 'success' : 'failed');
+          return;
+        }
+      }
+
+      if (p === 'cleared' && t - clearedAt.current > 1_800) {
+        go('success');
+        done.current();
         return;
       }
-      lastFrame.current = now;
-      const t = now - startAt.current;
-      setElapsed(Math.min(t, PROFILE.duration));
-      NOTES.forEach(note => {
-        if (!judgedRef.current.has(note.id) && t > note.hitAt + PROFILE.good) {
-          addJudgment(note, 'miss', null);
-        }
-      });
-      if (t >= PROFILE.activeUntil) {
-        // 35초에 결과를 고정하고 이후 입력은 받지 않는다.
-        NOTES.forEach(note => {
-          if (!judgedRef.current.has(note.id)) addJudgment(note, 'miss', null);
-        });
-        updatePhase('playing'); // phase remains active during 35~40s resolve window
-      }
-      if (t >= PROFILE.duration && !completeRef.current) {
-        completeRef.current = true;
-        if (pointsRef.current >= PROFILE.threshold) {
-          updatePhase('success');
-          setFeedback('약속의 빛이 모였습니다. 두 번째 힘을 얻을 준비가 되었어요.');
-          onCompleteRef.current();
-        } else {
-          updatePhase('failed');
-          setFeedback('박동이 아직 충분히 모이지 않았습니다. 다시 리듬에 맞춰 보세요.');
-        }
-        return;
-      }
+
+      setNow(t);
       raf.current = requestAnimationFrame(frame);
     };
     raf.current = requestAnimationFrame(frame);
     return () => { if (raf.current !== null) cancelAnimationFrame(raf.current); raf.current = null; };
-  }, [phase, addJudgment, updatePhase]);
+  }, [phase, go, record]);
 
   useEffect(() => {
-    const onVisibility = () => {
-      if (document.hidden && phaseRef.current === 'playing') {
-        updatePhase('interrupted');
-        setFeedback('화면을 벗어나 리듬이 중단되었습니다. 다시 도전해 주세요.');
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === 'Space' || e.code === 'Enter') {
+        if (e.repeat) return;
+        if (phaseRef.current === 'playing') { e.preventDefault(); hit(); }
+        else if (phaseRef.current === 'paused' && e.code === 'Space') { e.preventDefault(); resume(); }
+      } else if (e.code === 'Escape' || e.code === 'KeyP') {
+        if (phaseRef.current === 'paused') resume(); else pause();
       }
     };
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, [updatePhase]);
+    const onHide = () => { if (document.hidden) pause(); };
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('visibilitychange', onHide);
+    return () => { window.removeEventListener('keydown', onKey); document.removeEventListener('visibilitychange', onHide); };
+  }, [hit, pause, resume]);
 
-  const hit = useCallback(() => {
-    if (phaseRef.current !== 'playing') return;
-    const t = performance.now() - startAt.current;
-    if (t < PROFILE.activeFrom || t >= PROFILE.activeUntil) return;
-    // 입력 1회는 판정창 안의 미소비 노트 하나만 소비한다. 겹치면 최근접, 동률이면 먼저 오는 노트.
-    const candidates = NOTES
-      .filter(note => !judgedRef.current.has(note.id) && Math.abs(t - note.hitAt) <= PROFILE.good)
-      .sort((a, b) => Math.abs(t - a.hitAt) - Math.abs(t - b.hitAt) || a.hitAt - b.hitAt);
-    const target = candidates[0];
-    if (!target) {
-      setFeedback('아직 목표 링에 닿지 않았어요');
-      setLastResult(null);
-      return;
-    }
-    const outcome = judge(t - target.hitAt);
-    addJudgment(target, outcome.result, t - target.hitAt);
-  }, [addJudgment]);
-
-  useEffect(() => {
-    const keydown = (event: KeyboardEvent) => {
-      if (event.code === 'Space' && !event.repeat && phaseRef.current === 'playing') {
-        event.preventDefault();
-        hit();
-      }
-    };
-    window.addEventListener('keydown', keydown);
-    return () => window.removeEventListener('keydown', keydown);
-  }, [hit]);
-
-  const activeNote = NOTES.find(note => !judgedIds.has(note.id) && elapsed <= note.hitAt + PROFILE.good);
-  const noteProgress = activeNote
-    ? Math.max(0, Math.min(1, 1 - (activeNote.hitAt - elapsed) / activeNote.travel))
-    : 0;
-  const progress = Math.min(100, Math.round(points / PROFILE.threshold * 100));
-  const remaining = Math.max(0, Math.ceil((PROFILE.duration - elapsed) / 1000));
-  const phaseLabel = elapsed < 10_000 ? '기억의 정원' : elapsed < 20_000 ? '약속의 선율' : elapsed < 35_000 ? '고조되는 박동' : '빛의 여운';
+  const s = stats.current;
+  const t = now;
+  const active = phase === 'countin' || phase === 'playing' || phase === 'paused' || phase === 'cleared';
+  const gauge = Math.min(100, (s.points / GOAL) * 100);
+  const remain = phase === 'intro' ? LIMIT - COUNT_IN : Math.max(0, LIMIT - Math.max(COUNT_IN, t));
+  const timeShare = remain / (LIMIT - COUNT_IN);
+  const section: number = t < COUNT_IN ? -1 : NOTES.find(n => n.at >= t - GOOD)?.section ?? 2;
+  const left = NOTES.filter(n => !marks.current.has(n.id)).length;
+  const reachable = s.points + left * 2 >= GOAL;
+  const fb = feedback.current;
+  const fbAlive = t - fb.at < 700;
+  const countBeat = t < COUNT_IN ? 4 - Math.floor(t / BEAT) : 0;
+  const pulse = t >= COUNT_IN ? 1 - ((t - COUNT_IN) % BEAT) / BEAT : 0;
 
   return (
     <section className="jeolla-game" aria-label="사랑의 박동 리듬 게임">
       <div className="jg-backdrop" />
       <div className="jg-vignette" />
-      <div className="jg-topline">
+
+      <header className="jr-top">
         <div className="jg-location"><span>남원 · 광한루</span><b>춘향전</b></div>
-        <div className="jg-stage-mark">THE PULSE OF PROMISE <i>전라의 기억</i></div>
+        <div className="jr-hud" aria-live="off">
+          <div className={`jr-timer ${timeShare < .25 && phase === 'playing' ? 'is-low' : ''}`}>
+            <small>남은 시간</small>
+            <strong>{fmt(remain)}</strong>
+            <span className="jr-timebar"><i style={{ transform: `scaleX(${timeShare})` }} /></span>
+          </div>
+          <div className="jr-goal">
+            <div className="jr-goal-head"><small>생명의 맥박</small><b>{s.points}<i> / {GOAL}</i></b></div>
+            <span className="jr-goalbar"><i style={{ width: `${gauge}%` }} /><em style={{ left: `${(GOAL / GOAL) * 100}%` }} /></span>
+            <small className="jr-goal-note">{phase === 'playing' && !reachable ? '이번에는 목표에 닿기 어려워요' : '목표에 닿는 즉시 클리어'}</small>
+          </div>
+          <div className="jr-combo"><small>연속</small><strong>{s.combo}</strong></div>
+          {active && phase !== 'cleared' && <button className="jr-pause" onClick={phase === 'paused' ? resume : pause} aria-label={phase === 'paused' ? '계속하기' : '일시정지'}>{phase === 'paused' ? '계속' : '일시정지'}</button>}
+        </div>
+      </header>
+
+      <div className="jr-section" aria-live="polite">
+        {phase === 'countin' ? '장단을 들어 보세요' : section >= 0 && active ? SECTIONS[section] : ''}
       </div>
 
-      <img className="jg-explorer" src={asset('characters/explorer-idle.svg')} alt="광한루를 찾은 탐험가" />
-      <div className="jg-scene-figures" aria-hidden="true">
-        <div className="jg-memory jg-memory-left"><span className="jg-memory-hanbok">몽룡</span><small>기억 속의 약속</small></div>
-        <div className="jg-memory jg-memory-right"><span className="jg-memory-hanbok">춘향</span><small>연못에 남은 마음</small></div>
-      </div>
-
-      <div className="jg-narrative">
-        <span className="jg-overline">A PROMISE REMAINS</span>
-        <p>{phase === 'intro'
-          ? '광한루에 아직 두 사람의 약속이 남아 있는 듯하다.'
-          : phase === 'success'
-          ? '약속의 빛이 모였다. 심청에게 닿을 두 번째 힘을 얻을 수 있겠어.'
-          : phase === 'failed'
-          ? '박동이 아직 충분히 모이지 않았습니다.'
-          : '빛이 목표에 닿는 순간, 그 박동을 붙잡으세요.'}</p>
-      </div>
-
-      <div className="jg-hud">
-        <div className="jg-time"><small>남은 시간</small><strong>{phase === 'intro' ? '00:40' : `00:${String(remaining).padStart(2, '0')}`}</strong></div>
-        <div className="jg-meter"><div className="jg-meter-head"><span>생명의 맥박</span><b>{points}<i> / 45</i></b></div><div className="jg-meter-track"><div className="jg-meter-fill" style={{ width: `${progress}%` }} /><span className="jg-meter-glint" /></div></div>
-        <div className="jg-accuracy"><small>판정</small><strong>{judged.filter(x => x.result !== 'miss').length}<i> 적중</i></strong></div>
-      </div>
-
-      <div className={`jg-playfield ${elapsed >= 20_000 ? 'is-build' : ''}`} onPointerDown={event => {
-        if ((event.target as HTMLElement).closest('button')) return;
+      <div className="jr-stage" onPointerDown={e => {
+        if ((e.target as HTMLElement).closest('button')) return;
         hit();
       }}>
-        <div className="jg-orbit orbit-a" /><div className="jg-orbit orbit-b" />
-        <div className="jg-target"><span /><i /><b>맞추기</b></div>
-        {phase === 'playing' && activeNote && elapsed >= PROFILE.activeFrom && elapsed < PROFILE.activeUntil && (
-          <div className="jg-wave" style={{ transform: `translate(-50%, -50%) scale(${Math.max(.18, 1.25 - noteProgress * (1.25 - 32 / 66) - Math.max(0, elapsed - activeNote.hitAt) / 900)})`, opacity: .28 + noteProgress * .72 }}>
-            <span /><i />
+        <div className="jr-lane">
+          <div className="jr-string" />
+          {active && Array.from({ length: 12 }, (_, i) => {
+            const beatAt = COUNT_IN + (Math.floor((t - COUNT_IN) / BEAT) + i) * BEAT;
+            const x = (beatAt - t) / TRAVEL;
+            if (x < -.05 || x > 1) return null;
+            return <span key={beatAt} className="jr-tick" style={{ left: `calc(var(--hit) + ${x} * (100% - var(--hit)))` }} />;
+          })}
+          {active && NOTES.map(n => {
+            const x = (n.at - t) / TRAVEL;
+            const mark = marks.current.get(n.id);
+            if (x > 1.02 || x < -.25) return null;
+            if (mark && mark.result !== 'miss') return null;
+            const close = Math.abs(n.at - t) <= GOOD;
+            return (
+              <span key={n.id}
+                className={`jr-note s${n.section} ${mark ? 'is-miss' : ''} ${close ? 'is-close' : ''}`}
+                style={{ left: `calc(var(--hit) + ${x} * (100% - var(--hit)))` }}>
+                <i style={{ transform: `scale(${1 + Math.max(0, Math.min(1, x * 3)) * 1.4})`, opacity: Math.max(0, 1 - x * 2.2) }} />
+              </span>
+            );
+          })}
+          <div className={`jr-gate tone-${fbAlive ? fb.tone : 'idle'}`} style={{ ['--pulse' as string]: pulse }}>
+            <span className="jr-gate-ring" />
+            <span className="jr-gate-core" />
+            {countBeat > 0 && phase === 'countin' && <b className="jr-count" key={countBeat}>{countBeat}</b>}
           </div>
-        )}
-        <div className="jg-hit-feedback" key={`${lastResult}-${judged.length}`}>{lastResult && <b className={lastResult}>{lastResult === 'perfect' ? 'PERFECT' : lastResult === 'good' ? 'GOOD' : 'MISS'}</b>}</div>
-        {phase === 'playing' && <button className="jg-hit-button" onPointerDown={e => { e.stopPropagation(); hit(); }} aria-label="리듬에 맞춰 클릭">박동 맞추기</button>}
-      </div>
-
-      <div className="jg-footer">
-        <div className="jg-instruction">{phase === 'playing' ? <><span className="jg-live-dot" />{phaseLabel} · {feedback}</> : feedback}</div>
-        <div className="jg-footer-right"><span>SPACE / CLICK</span><span>{judged.length} / 37</span></div>
+          {fbAlive && fb.text && <p className={`jr-feedback tone-${fb.tone}`} key={fb.at}>{fb.text}</p>}
+        </div>
+        <p className="jr-hint">{phase === 'playing' ? '빛 구슬이 고리에 겹칠 때 Space · 클릭' : phase === 'countin' ? '네 번째 박 다음부터 구슬이 고리에 닿아요' : ''}</p>
       </div>
 
       {phase === 'intro' && <div className="jg-overlay">
-        <div className="jg-modal">
-          <span className="jg-overline">JEOLLA · CHUNHYANGJEON</span>
+        <div className="jg-modal jr-modal">
+          <span className="jg-overline">전라 · 춘향전</span>
           <h2>사랑의 박동</h2>
-          <p>광한루에 남은 춘향과 몽룡의 약속.<br/>빛의 파동에 맞춰 생명의 맥박을 모아 주세요.</p>
-          <div className="jg-howto"><span>01</span><div><b>목표 링을 바라보세요</b><small>바깥의 빛이 중앙 링으로 다가옵니다.</small></div></div>
-          <div className="jg-howto"><span>02</span><div><b>도착 순간 클릭 / SPACE</b><small>정확할수록 더 많은 맥박이 쌓입니다.</small></div></div>
-          <div className="jg-modal-note">40초 · 37개 리듬 · 누적 게이지 차감 없음</div>
-          <button className="jg-primary" onClick={begin}>리듬 시작하기 <span>→</span></button>
+          <p>광한루 연못 위로 춘향과 몽룡의 약속이 빛 구슬이 되어 흐릅니다. 장단에 맞춰 그 빛을 붙잡아 생명의 맥박을 모아 주세요.</p>
+          <div className="jr-demo" aria-hidden="true"><span className="jr-demo-gate" /><span className="jr-demo-note" /></div>
+          <ul className="jr-rules">
+            <li><b>언제 누르나요?</b><span>오른쪽에서 오는 빛 구슬이 왼쪽 고리와 겹칠 때 Space 또는 클릭.</span></li>
+            <li><b>어떻게 클리어하나요?</b><span>맥박 {GOAL}점을 모으는 순간 바로 클리어. 정확 2점 · 좋음 1점.</span></li>
+            <li><b>시간은요?</b><span>{Math.round((LIMIT - COUNT_IN) / 1000)}초 동안 {NOTES.length}개의 박이 옵니다. 놓쳐도 점수는 깎이지 않아요.</span></li>
+          </ul>
+          <button className="jg-primary" onClick={begin} autoFocus>장단 시작하기 <span>→</span></button>
+          <small className="jr-modal-foot">시작하면 네 박의 준비 장단이 먼저 울립니다 · Esc 일시정지</small>
         </div>
       </div>}
 
+      {phase === 'paused' && <div className="jg-overlay"><div className="jg-modal jg-result">
+        <span className="jg-overline">잠시 멈춤</span><h2>장단을 쉬고 있어요</h2>
+        <p>계속하면 한 박 앞에서 다시 이어집니다. 지금까지 모은 맥박은 그대로예요.</p>
+        <div className="jg-result-score"><b>{s.points}</b><span> / {GOAL} · 생명의 맥박</span></div>
+        <div className="jg-result-actions">
+          <button className="jg-primary" onClick={resume} autoFocus>계속하기 <span>▶</span></button>
+          <button className="jg-secondary" onClick={begin}>처음부터</button>
+          <button className="jg-secondary" onClick={() => leave.current()}>지도로</button>
+        </div>
+      </div></div>}
+
+      {phase === 'cleared' && <div className="jr-cleared" role="status"><span>목표 달성</span><b>약속의 빛이 모였습니다</b></div>}
+
       {phase === 'success' && <div className="jg-overlay"><div className="jg-modal jg-result">
-        <span className="jg-result-seal">花</span><span className="jg-overline">PROMISE GATHERED</span><h2>빛이 모였습니다</h2>
-        <p>춘향과 몽룡의 약속이 생명의 박동으로 이어졌습니다.<br/>두 번째 힘을 얻을 준비가 되었어요.</p>
-        <div className="jg-result-score"><b>{points}</b><span> / 45 · 생명의 맥박</span></div>
+        <span className="jg-result-seal">花</span><span className="jg-overline">약속이 이어졌습니다</span><h2>빛이 모였습니다</h2>
+        <p>춘향과 몽룡의 변치 않은 약속이 생명의 박동이 되어 연꽃으로 스며듭니다.</p>
+        <div className="jr-summary">
+          <div><b>{s.points}</b><small>맥박</small></div>
+          <div><b>{s.hits}/{NOTES.length}</b><small>적중</small></div>
+          <div><b>{s.best}</b><small>최대 연속</small></div>
+        </div>
         <div className="jg-lotus-light" />
-        <small>중앙 연꽃 조각은 전체 여정의 보상 화면에서 지급됩니다.</small>
       </div></div>}
 
       {phase === 'failed' && <div className="jg-overlay"><div className="jg-modal jg-result">
-        <span className="jg-overline">THE RHYTHM CONTINUES</span><h2>아직 박동이 모자랍니다</h2>
-        <p>사랑의 실패나 마음의 부족을 뜻하는 것은 아닙니다.<br/>다시 리듬에 맞춰 빛을 붙잡아 보세요.</p>
-        <div className="jg-result-score"><b>{points}</b><span> / 45 · 생명의 맥박</span></div>
-        <div className="jg-result-actions"><button className="jg-primary" onClick={retry}>다시 도전하기 <span>↻</span></button><button className="jg-secondary" onClick={exit}>지도 돌아가기</button></div>
-      </div></div>}
-
-      {phase === 'interrupted' && <div className="jg-overlay"><div className="jg-modal jg-result">
-        <span className="jg-overline">RHYTHM INTERRUPTED</span><h2>리듬이 잠시 끊겼습니다</h2>
-        <p>화면 전환으로 박자와 입력이 어긋났습니다.<br/>처음부터 다시 도전해 주세요.</p>
-        <div className="jg-result-actions"><button className="jg-primary" onClick={retry}>다시 시작하기 <span>↻</span></button><button className="jg-secondary" onClick={exit}>지도 돌아가기</button></div>
+        <span className="jg-overline">장단은 계속됩니다</span><h2>맥박이 조금 모자랐어요</h2>
+        <p>{s.points >= GOAL * .7 ? '거의 다 왔어요. ' : ''}구슬이 고리의 한가운데에 겹칠 때 누르면 정확 판정(2점)을 받기 쉬워요.</p>
+        <div className="jr-summary">
+          <div><b>{s.points}/{GOAL}</b><small>맥박</small></div>
+          <div><b>{s.hits}/{NOTES.length}</b><small>적중</small></div>
+          <div><b>{Math.round((s.points / MAX_POINTS) * 100)}%</b><small>정확도</small></div>
+        </div>
+        <div className="jg-result-actions"><button className="jg-primary" onClick={begin} autoFocus>다시 도전하기 <span>↻</span></button><button className="jg-secondary" onClick={() => leave.current()}>지도로</button></div>
       </div></div>}
     </section>
   );

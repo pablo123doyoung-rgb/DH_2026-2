@@ -82,3 +82,76 @@
 @keyframes jg-bloom{0%,100%{transform:scale(.9);opacity:.65}50%{transform:scale(1.12);opacity:1}}
 @media(max-width:700px){.jeolla-game .jg-explorer{left:12%;height:22%;bottom:12%}.jeolla-game .jg-memory{width:18%;height:27%;bottom:24%}.jeolla-game .jg-memory-left{left:1%}.jeolla-game .jg-memory-right{right:1%}.jeolla-game .jg-hud{left:19%;right:19%;padding:7px 9px;gap:8px}.jeolla-game .jg-playfield{width:45%;height:48%;top:55%}.jeolla-game .jg-narrative{top:17%;left:18%;right:18%}.jeolla-game .jg-footer{bottom:2%;left:2%;right:2%}}
 @media(max-height:480px){.jeolla-game .jg-hud{top:2%;padding:5px 9px}.jeolla-game .jg-playfield{top:57%;height:52%}.jeolla-game .jg-narrative{top:15%}.jeolla-game .jg-memory{height:26%;bottom:17%}.jeolla-game .jg-modal{padding:14px 24px}.jeolla-game .jg-howto{margin:9px 0;padding:6px 10px}.jeolla-game .jg-modal h2{margin:5px 0}.jeolla-game .jg-modal-note{margin:9px 0}}
+
+/* ── 리듬 레인 개편 ─────────────────────────────────────────── */
+.jeolla-game{container-type:size}
+.jeolla-game .jr-top{position:absolute;z-index:3;top:3.2%;left:3.2%;right:3.2%;display:flex;justify-content:space-between;align-items:flex-start;gap:2cqw}
+.jeolla-game .jr-hud{display:flex;align-items:stretch;gap:.9cqw;padding:.7cqw .9cqw;border:1px solid rgba(228,194,140,.35);border-radius:14px;background:rgba(10,24,34,.72);backdrop-filter:blur(6px)}
+.jeolla-game .jr-hud small{display:block;font-size:clamp(10px,.72cqw,13px);letter-spacing:.06em;color:#e9d6b3}
+.jeolla-game .jr-timer{min-width:8.5cqw;display:flex;flex-direction:column;gap:4px}
+.jeolla-game .jr-timer strong{font-variant-numeric:tabular-nums;font-size:clamp(18px,1.7cqw,30px);line-height:1;color:#fff4e0}
+.jeolla-game .jr-timer.is-low strong{color:#ffb4a2;animation:jr-blink .6s steps(2) infinite}
+.jeolla-game .jr-timebar{display:block;height:4px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden}
+.jeolla-game .jr-timebar i{display:block;height:100%;background:var(--jg-gold);transform-origin:left;transition:transform .1s linear}
+.jeolla-game .jr-goal{min-width:19cqw;display:flex;flex-direction:column;gap:5px;padding:0 .9cqw;border-left:1px solid rgba(228,194,140,.22);border-right:1px solid rgba(228,194,140,.22)}
+.jeolla-game .jr-goal-head{display:flex;justify-content:space-between;align-items:baseline}
+.jeolla-game .jr-goal-head b{font-size:clamp(16px,1.45cqw,26px);font-variant-numeric:tabular-nums;color:#fff4e0}
+.jeolla-game .jr-goal-head b i{font-style:normal;font-size:.6em;color:#e9d6b3}
+.jeolla-game .jr-goalbar{position:relative;display:block;height:10px;border-radius:10px;background:rgba(255,255,255,.12);overflow:hidden}
+.jeolla-game .jr-goalbar i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#d98ea6,var(--jg-pink),#ffe3b0);transition:width .25s ease}
+.jeolla-game .jr-goal-note{opacity:.8}
+.jeolla-game .jr-combo{min-width:5cqw;text-align:center}
+.jeolla-game .jr-combo strong{font-size:clamp(18px,1.7cqw,30px);font-variant-numeric:tabular-nums;color:#fff4e0}
+.jeolla-game .jr-pause{align-self:center;padding:.45cqw .9cqw;border-radius:999px;border:1px solid rgba(228,194,140,.55);background:transparent;color:#f8eedb;font:inherit;font-size:clamp(11px,.8cqw,14px);cursor:pointer}
+.jeolla-game .jr-pause:hover,.jeolla-game .jr-pause:focus-visible{background:rgba(228,194,140,.18);outline:none}
+.jeolla-game .jr-section{position:absolute;z-index:2;top:24%;left:0;right:0;text-align:center;font-family:'Gowun Batang',serif;font-size:clamp(16px,1.6cqw,28px);letter-spacing:.12em;color:#fff0d8;text-shadow:0 2px 14px #07151c}
+.jeolla-game .jr-stage{position:absolute;z-index:2;left:0;right:0;top:34%;height:40%;cursor:pointer;touch-action:manipulation}
+.jeolla-game .jr-lane{--hit:16%;position:absolute;left:6%;right:6%;top:18%;height:56%;border-radius:999px;background:linear-gradient(90deg,rgba(9,22,32,.82),rgba(9,22,32,.55) 60%,rgba(9,22,32,.2));border:1px solid rgba(228,194,140,.28);box-shadow:inset 0 0 30px rgba(0,0,0,.35)}
+.jeolla-game .jr-string{position:absolute;left:3%;right:2%;top:50%;height:2px;background:linear-gradient(90deg,rgba(255,232,190,.9),rgba(255,232,190,.25));transform:translateY(-50%)}
+.jeolla-game .jr-tick{position:absolute;top:22%;bottom:22%;width:1px;background:rgba(255,232,190,.22);transform:translateX(-50%)}
+.jeolla-game .jr-note{position:absolute;top:50%;width:3.1cqw;height:3.1cqw;margin:-1.55cqw 0 0 -1.55cqw;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff8ea,#ffd9a8 38%,#e28aa5 78%,rgba(226,138,165,0) 80%);box-shadow:0 0 18px rgba(255,210,170,.75)}
+.jeolla-game .jr-note.s1{background:radial-gradient(circle at 38% 34%,#fff8ea,#ffe2b2 38%,#d7a35c 78%,rgba(215,163,92,0) 80%)}
+.jeolla-game .jr-note.s2{background:radial-gradient(circle at 38% 34%,#fffaf0,#ffd1df 38%,#d9748f 78%,rgba(217,116,143,0) 80%);box-shadow:0 0 24px rgba(255,190,210,.9)}
+.jeolla-game .jr-note i{position:absolute;inset:-35%;border-radius:50%;border:2px solid rgba(255,240,215,.75);pointer-events:none}
+.jeolla-game .jr-note.is-close{filter:brightness(1.18)}
+.jeolla-game .jr-note.is-miss{opacity:.28;filter:grayscale(1);transition:opacity .3s}
+.jeolla-game .jr-gate{position:absolute;left:var(--hit);top:50%;width:5.4cqw;height:5.4cqw;transform:translate(-50%,-50%);display:grid;place-items:center}
+.jeolla-game .jr-gate-ring{position:absolute;inset:0;border-radius:50%;border:3px solid #ffe7bd;box-shadow:0 0 0 calc(var(--pulse,0) * 7px) rgba(255,231,189,.18),0 0 22px rgba(255,220,170,.5)}
+.jeolla-game .jr-gate-core{width:34%;height:34%;border-radius:50%;border:2px dashed rgba(255,231,189,.7)}
+.jeolla-game .jr-gate.tone-perfect .jr-gate-ring{border-color:#fff;box-shadow:0 0 0 10px rgba(255,214,228,.35),0 0 34px #ffd0df}
+.jeolla-game .jr-gate.tone-good .jr-gate-ring{border-color:#ffd59a}
+.jeolla-game .jr-gate.tone-miss .jr-gate-ring,.jeolla-game .jr-gate.tone-early .jr-gate-ring,.jeolla-game .jr-gate.tone-late .jr-gate-ring{border-color:#c8a9a0;box-shadow:none}
+.jeolla-game .jr-count{position:absolute;font-size:clamp(22px,2.4cqw,42px);color:#fff4e0;animation:jr-pop .5s ease-out}
+.jeolla-game .jr-feedback{position:absolute;left:var(--hit);bottom:calc(100% + 1.2cqw);transform:translateX(-50%);margin:0;white-space:nowrap;padding:.3cqw .9cqw;border-radius:999px;background:rgba(10,24,34,.85);font-size:clamp(13px,1.05cqw,19px);font-weight:700;animation:jr-rise .7s ease-out forwards}
+.jeolla-game .jr-feedback.tone-perfect{color:#ffd6e3}.jeolla-game .jr-feedback.tone-good{color:#ffe0a8}
+.jeolla-game .jr-feedback.tone-miss,.jeolla-game .jr-feedback.tone-early,.jeolla-game .jr-feedback.tone-late{color:#d6c4bd}
+.jeolla-game .jr-feedback.tone-idle{color:#e9d6b3;font-weight:400}
+.jeolla-game .jr-hint{position:absolute;left:0;right:0;bottom:2%;margin:0;text-align:center;font-size:clamp(12px,.95cqw,17px);color:#f1e2c6;text-shadow:0 2px 8px #07151c}
+.jeolla-game .jr-cleared{position:absolute;z-index:6;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6cqw;background:radial-gradient(circle,rgba(255,214,228,.32),rgba(10,24,34,.35) 60%);animation:jr-fade .5s ease-out;pointer-events:none}
+.jeolla-game .jr-cleared span{font-size:clamp(14px,1.1cqw,20px);letter-spacing:.3em;color:#ffe7bd}
+.jeolla-game .jr-cleared b{font-family:'Gowun Batang',serif;font-size:clamp(28px,3.4cqw,58px);color:#fff7ea;text-shadow:0 4px 28px #c86a8a;animation:jr-pop .7s ease-out}
+.jeolla-game .jr-modal{max-width:min(620px,52cqw)}
+.jeolla-game .jr-demo{position:relative;height:44px;margin:14px 0;border-radius:999px;background:rgba(9,22,32,.7);border:1px solid rgba(228,194,140,.3)}
+.jeolla-game .jr-demo-gate{position:absolute;left:14%;top:50%;width:30px;height:30px;transform:translate(-50%,-50%);border-radius:50%;border:3px solid #ffe7bd}
+.jeolla-game .jr-demo-note{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fff8ea,#ffd9a8 40%,#e28aa5);box-shadow:0 0 14px rgba(255,210,170,.8);animation:jr-demo 1.8s linear infinite}
+.jeolla-game .jr-rules{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left}
+.jeolla-game .jr-rules li{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.05)}
+.jeolla-game .jr-rules b{font-size:14px;color:#ffe7bd}.jeolla-game .jr-rules span{font-size:14px;line-height:1.5;color:#f3e6cf}
+.jeolla-game .jr-modal-foot{display:block;margin-top:10px;font-size:13px;color:#d9c7a6}
+.jeolla-game .jr-summary{display:flex;justify-content:center;gap:12px;margin:14px 0}
+.jeolla-game .jr-summary div{min-width:88px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);display:flex;flex-direction:column;gap:2px}
+.jeolla-game .jr-summary b{font-size:22px;color:#fff4e0;font-variant-numeric:tabular-nums}.jeolla-game .jr-summary small{font-size:13px;color:#e0cca8}
+/* 기존 단일 파동 UI와 겹치는 상단 표식은 새 HUD로 대체되었다 */
+.jeolla-game .jg-topline,.jeolla-game .jg-hud,.jeolla-game .jg-playfield,.jeolla-game .jg-footer{display:none}
+@keyframes jr-demo{0%{left:92%;opacity:0}12%{opacity:1}78%{left:14%;opacity:1}100%{left:4%;opacity:0}}
+@keyframes jr-pop{0%{transform:scale(1.6);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes jr-rise{0%{opacity:0;transform:translate(-50%,6px)}20%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-10px)}}
+@keyframes jr-fade{from{opacity:0}to{opacity:1}}
+@keyframes jr-blink{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.jeolla-game .jr-demo-note,.jeolla-game .jr-count,.jeolla-game .jr-cleared b,.jeolla-game .jr-feedback{animation:none}}
+.jeolla-game .jr-modal{max-height:94cqh;overflow:auto;padding-top:clamp(16px,2.4cqh,32px);padding-bottom:clamp(14px,2.2cqh,28px)}
+.jeolla-game .jr-modal h2{margin:4px 0 6px}
+.jeolla-game .jr-modal p{margin:0 0 4px}
+.jeolla-game .jr-demo{height:34px;margin:10px 0}
+.jeolla-game .jr-rules{gap:6px;margin-bottom:12px}
+.jeolla-game .jr-rules li{padding:6px 12px}
