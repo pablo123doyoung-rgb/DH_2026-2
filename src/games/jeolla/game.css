@@ -1,0 +1,84 @@
+.jeolla-game{position:relative;width:100%;height:100%;min-height:300px;overflow:hidden;color:#f8eedb;background:#10232e;font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;isolation:isolate;--jg-gold:#e4c28c;--jg-pink:#f4b5c9;--jg-ink:#142a34}
+.jeolla-game *{box-sizing:border-box}
+.jeolla-game .jg-backdrop{position:absolute;inset:0;background-image:linear-gradient(180deg,rgba(8,20,33,.45),rgba(9,23,32,.08) 38%,rgba(7,20,29,.65)),url('./assets/backgrounds/gwanghallu.png');background-position:center;background-size:cover;transform:scale(1.025);animation:jg-breathe 22s ease-in-out infinite alternate}
+.jeolla-game .jg-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 20%,rgba(7,16,28,.48) 100%),linear-gradient(90deg,rgba(8,18,29,.52),transparent 30%,transparent 70%,rgba(8,18,29,.45));pointer-events:none}
+.jeolla-game .jg-topline{position:absolute;z-index:2;top:3.4%;left:3.2%;right:3.2%;display:flex;align-items:flex-start;justify-content:space-between}
+.jeolla-game .jg-location{display:flex;flex-direction:column;gap:3px;text-shadow:0 2px 9px #07151c}
+.jeolla-game .jg-location span{font-size:clamp(10px,.78cqw,13px);letter-spacing:.2em;color:#ead3aa}
+.jeolla-game .jg-location b{font-family:'Gowun Batang',serif;font-size:clamp(16px,1.45cqw,25px);font-weight:700;letter-spacing:.08em}
+.jeolla-game .jg-stage-mark{font-size:clamp(8px,.62cqw,11px);letter-spacing:.2em;color:#ead4b4;text-align:right;text-shadow:0 2px 8px #08151b}
+.jeolla-game .jg-stage-mark i{display:block;margin-top:5px;font-style:normal;font-size:.9em;letter-spacing:.16em;color:#e6b7c4}
+.jeolla-game .jg-explorer{position:absolute;z-index:2;left:15%;bottom:10%;height:25%;max-width:10%;object-fit:contain;filter:drop-shadow(0 7px 14px #07141d99);animation:jg-explorer-float 4.5s ease-in-out infinite alternate;pointer-events:none}
+.jeolla-game .jg-scene-figures{position:absolute;inset:0;pointer-events:none;opacity:.88}
+.jeolla-game .jg-memory{position:absolute;bottom:21%;width:14%;height:35%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;filter:drop-shadow(0 7px 18px #07141d88)}
+.jeolla-game .jg-memory-left{left:4%;transform:rotate(-2deg)}
+.jeolla-game .jg-memory-right{right:4%;transform:rotate(2deg)}
+.jeolla-game .jg-memory-hanbok{position:relative;display:grid;place-items:center;width:68%;height:77%;padding-top:18%;font-family:'Gowun Batang',serif;font-size:clamp(18px,2.3cqw,40px);font-weight:700;color:#f5e4d2;text-shadow:0 2px 10px #0b1a24;background:linear-gradient(155deg,rgba(40,76,102,.94),rgba(16,41,60,.92) 60%,rgba(13,31,44,.95));clip-path:polygon(35% 0,65% 0,75% 13%,100% 100%,0 100%,25% 13%);border:1px solid #d7bd92}
+.jeolla-game .jg-memory-right .jg-memory-hanbok{background:linear-gradient(155deg,rgba(182,111,132,.94),rgba(102,55,77,.94) 65%,rgba(47,37,51,.96));color:#ffebdf}
+.jeolla-game .jg-memory-hanbok:before{content:'';position:absolute;top:-7%;left:31%;width:38%;height:25%;border-radius:50%;background:linear-gradient(135deg,#e8c5a8,#a97967);box-shadow:0 0 0 5px rgba(25,29,37,.85)}
+.jeolla-game .jg-memory small{margin-top:8px;color:#f3dfc7;font-size:clamp(8px,.66cqw,11px);letter-spacing:.12em;text-shadow:0 2px 6px #091821}
+.jeolla-game .jg-narrative{position:absolute;z-index:2;top:13%;left:24%;right:24%;text-align:center;text-shadow:0 2px 12px #081923}
+.jeolla-game .jg-overline{display:block;color:#e8c89c;font-size:clamp(8px,.66cqw,11px);letter-spacing:.23em;font-weight:600}
+.jeolla-game .jg-narrative p{margin-top:8px;font-family:'Gowun Batang',serif;font-size:clamp(13px,1.35cqw,22px);line-height:1.5;color:#fff1db;word-break:keep-all}
+.jeolla-game .jg-hud{position:absolute;z-index:4;top:3.2%;left:27%;right:27%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(10px,1.8cqw,28px);padding:10px 16px;border:1px solid rgba(229,203,160,.35);background:linear-gradient(110deg,rgba(10,28,39,.8),rgba(20,43,51,.68));box-shadow:0 7px 24px #06141d45;backdrop-filter:blur(7px)}
+.jeolla-game .jg-hud small{display:block;color:#d3bea0;font-size:clamp(8px,.62cqw,10px);letter-spacing:.12em}
+.jeolla-game .jg-hud strong{display:block;margin-top:3px;font-size:clamp(13px,1.2cqw,20px);font-variant-numeric:tabular-nums;color:#fff0d5}
+.jeolla-game .jg-hud i{font-style:normal;font-size:.68em;color:#c9b99e;font-weight:400}
+.jeolla-game .jg-meter{min-width:0}
+.jeolla-game .jg-meter-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:#f1dfc4;font-size:clamp(9px,.72cqw,12px)}
+.jeolla-game .jg-meter-head b{font-size:clamp(11px,.9cqw,15px);font-variant-numeric:tabular-nums}
+.jeolla-game .jg-meter-head i{font-style:normal;color:#d3c1a5;font-size:.8em}
+.jeolla-game .jg-meter-track{position:relative;height:7px;border-radius:20px;background:rgba(4,14,23,.72);border:1px solid rgba(238,207,166,.28);overflow:hidden}
+.jeolla-game .jg-meter-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#b37b84,#edb4bf 65%,#ffe5c0);box-shadow:0 0 13px #f4b9c9aa;transition:width .2s ease}
+.jeolla-game .jg-meter-glint{position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);width:25%;animation:jg-glint 2.8s linear infinite}
+.jeolla-game .jg-playfield{position:absolute;z-index:3;left:50%;top:54%;width:min(34%,420px);height:min(58%,420px);transform:translate(-50%,-50%);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.jeolla-game .jg-orbit{position:absolute;width:85%;height:85%;border:1px solid rgba(241,210,180,.17);border-radius:50%;box-shadow:0 0 30px rgba(235,183,193,.05),inset 0 0 28px rgba(240,194,196,.04)}
+.jeolla-game .jg-orbit:after{content:'';position:absolute;inset:10%;border:1px dashed rgba(240,208,180,.19);border-radius:50%}
+.jeolla-game .orbit-b{width:62%;height:62%;border-color:rgba(241,193,205,.26);transform:rotate(22deg)}
+.jeolla-game .jg-target{position:absolute;width:32%;aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,229,199,.86);background:radial-gradient(circle,rgba(250,220,204,.18),rgba(30,42,54,.12) 62%,rgba(11,27,37,.25));box-shadow:0 0 0 8px rgba(245,206,191,.055),0 0 35px rgba(246,191,198,.28),inset 0 0 24px rgba(246,201,195,.24);display:grid;place-items:center}
+.jeolla-game .jg-target span{position:absolute;inset:13%;border:1px solid rgba(255,228,202,.6);border-radius:50%}
+.jeolla-game .jg-target i{position:absolute;inset:-12%;border:1px solid rgba(246,193,204,.45);border-radius:50%;animation:jg-target 2.8s ease-in-out infinite}
+.jeolla-game .jg-target b{font-size:clamp(8px,.62cqw,10px);letter-spacing:.22em;color:#f8e3d4;text-shadow:0 1px 6px #172b35}
+.jeolla-game .jg-wave{position:absolute;left:50%;top:50%;width:66%;aspect-ratio:1;border:2px solid rgba(255,205,218,.95);border-radius:50%;box-shadow:0 0 20px #f5b7cb, inset 0 0 18px #f3b6ca66;pointer-events:none;transition:opacity .04s linear}
+.jeolla-game .jg-wave span{position:absolute;inset:9%;border:1px solid rgba(255,229,205,.8);border-radius:50%}
+.jeolla-game .jg-wave i{position:absolute;left:50%;top:-7px;width:7px;height:7px;border-radius:50%;background:#fff0d8;box-shadow:0 0 13px 5px #f4b7c8;transform:translateX(-50%)}
+.jeolla-game .jg-playfield.is-build .jg-target{box-shadow:0 0 0 8px rgba(245,206,191,.07),0 0 48px rgba(246,163,191,.43),inset 0 0 24px rgba(246,201,195,.3)}
+.jeolla-game .jg-hit-feedback{position:absolute;top:8%;left:0;right:0;text-align:center;pointer-events:none}
+.jeolla-game .jg-hit-feedback b{font-family:Georgia,"Gowun Batang",serif;font-size:clamp(17px,2.1cqw,32px);font-style:italic;letter-spacing:.04em;text-shadow:0 0 20px #f6c4d0,0 2px 8px #111e2b;animation:jg-pop .42s ease-out both}
+.jeolla-game .jg-hit-feedback .perfect{color:#ffe7c5}.jeolla-game .jg-hit-feedback .good{color:#f5c5d2}.jeolla-game .jg-hit-feedback .miss{color:#c7c0b7}
+.jeolla-game .jg-hit-button{position:absolute;bottom:0;left:50%;transform:translateX(-50%);border:1px solid rgba(237,204,169,.55);background:rgba(12,34,43,.75);color:#f6e3c6;padding:9px 22px;border-radius:2px;font-size:clamp(10px,.78cqw,13px);letter-spacing:.1em;box-shadow:0 4px 16px #07172066;cursor:pointer}
+.jeolla-game .jg-hit-button:hover{background:rgba(89,61,69,.88);border-color:#efc2c9}
+.jeolla-game .jg-footer{position:absolute;z-index:4;left:3.2%;right:3.2%;bottom:3.2%;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#e9d9c2;font-size:clamp(9px,.72cqw,12px);text-shadow:0 2px 6px #08161e}
+.jeolla-game .jg-instruction{display:flex;align-items:center;gap:9px;min-width:0}
+.jeolla-game .jg-live-dot{width:7px;height:7px;border-radius:50%;background:#eeb9c8;box-shadow:0 0 12px #f6b9c9;flex:none}
+.jeolla-game .jg-footer-right{display:flex;gap:18px;color:#d7c5aa;font-size:.9em;letter-spacing:.12em;white-space:nowrap}
+.jeolla-game .jg-overlay{position:absolute;z-index:10;inset:0;display:grid;place-items:center;padding:16px;background:rgba(6,17,26,.46);backdrop-filter:blur(3px);animation:jg-fade .35s ease both}
+.jeolla-game .jg-modal{position:relative;width:min(490px,88%);padding:clamp(22px,3.1cqw,42px);border:1px solid rgba(225,196,151,.68);background:linear-gradient(145deg,rgba(19,43,53,.97),rgba(15,34,45,.97));box-shadow:0 18px 70px #06121bbd,inset 0 0 0 4px rgba(223,194,150,.06);text-align:center}
+.jeolla-game .jg-modal:before{content:'';position:absolute;inset:7px;border:1px solid rgba(220,191,150,.16);pointer-events:none}
+.jeolla-game .jg-modal h2{margin:10px 0 12px;font-family:'Gowun Batang',serif;font-size:clamp(25px,3cqw,38px);font-weight:700;letter-spacing:.05em;color:#fff0d9}
+.jeolla-game .jg-modal>p{font-size:clamp(11px,.9cqw,14px);line-height:1.8;color:#d9d0c2;word-break:keep-all}
+.jeolla-game .jg-howto{display:flex;align-items:center;gap:14px;text-align:left;margin:18px 0;padding:10px 12px;background:rgba(255,255,255,.045);border-left:2px solid #d5a5a9}
+.jeolla-game .jg-howto>span{font-family:Georgia,"Gowun Batang",serif;font-size:20px;color:#e8c39a}
+.jeolla-game .jg-howto b,.jeolla-game .jg-howto small{display:block}
+.jeolla-game .jg-howto b{font-size:12px;color:#f3e5cf}
+.jeolla-game .jg-howto small{margin-top:3px;font-size:10px;color:#bcb6aa}
+.jeolla-game .jg-modal-note{margin:18px 0 14px;color:#d4bda0;font-size:10px;letter-spacing:.1em}
+.jeolla-game .jg-primary,.jeolla-game .jg-secondary{position:relative;z-index:1;min-height:42px;padding:0 24px;border:1px solid #d7b47f;background:linear-gradient(120deg,#b58d60,#8b634b);color:#fff3df;font-size:12px;font-weight:700;letter-spacing:.08em;cursor:pointer;transition:transform .15s,filter .15s}
+.jeolla-game .jg-primary:hover{transform:translateY(-2px);filter:brightness(1.13)}
+.jeolla-game .jg-primary span{padding-left:18px;font-size:16px}
+.jeolla-game .jg-secondary{background:rgba(18,47,57,.9);border-color:rgba(213,189,151,.45);color:#e8d7bd}
+.jeolla-game .jg-result{padding-top:42px;padding-bottom:38px}
+.jeolla-game .jg-result-seal{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 16px;border:1px solid #d7a7a0;border-radius:50%;color:#edc2b2;background:#713f4d;font-family:'Gowun Batang',serif;font-size:23px;box-shadow:0 0 22px #e8b2bf55}
+.jeolla-game .jg-result-score{margin:22px 0 10px;color:#d8c8b1;font-size:12px}
+.jeolla-game .jg-result-score b{font-family:Georgia,"Gowun Batang",serif;font-size:38px;color:#ffe4c3}
+.jeolla-game .jg-result-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:24px}
+.jeolla-game .jg-result>small{display:block;margin-top:16px;color:#b9b1a3;font-size:10px;line-height:1.6}
+.jeolla-game .jg-lotus-light{width:62px;height:62px;margin:18px auto 0;border-radius:50%;background:radial-gradient(circle,#fff2d9 0 7%,#f3c1cc 10% 18%,rgba(241,180,199,.35) 32%,transparent 70%);filter:drop-shadow(0 0 18px #f3b8c7);animation:jg-bloom 3s ease-in-out infinite}
+@keyframes jg-explorer-float{from{transform:translateY(0)}to{transform:translateY(-7px)}}\n@keyframes jg-breathe{from{transform:scale(1.025) translate3d(0,0,0)}to{transform:scale(1.09) translate3d(-.4%,.3%,0)}}
+@keyframes jg-target{0%,100%{transform:scale(.94);opacity:.35}50%{transform:scale(1.12);opacity:.85}}
+@keyframes jg-glint{0%{transform:translateX(-140%)}100%{transform:translateX(480%)}}
+@keyframes jg-pop{0%{opacity:0;transform:translateY(8px) scale(.8)}35%{opacity:1;transform:translateY(0) scale(1.12)}100%{opacity:1;transform:scale(1)}}
+@keyframes jg-fade{from{opacity:0}to{opacity:1}}
+@keyframes jg-bloom{0%,100%{transform:scale(.9);opacity:.65}50%{transform:scale(1.12);opacity:1}}
+@media(max-width:700px){.jeolla-game .jg-explorer{left:12%;height:22%;bottom:12%}.jeolla-game .jg-memory{width:18%;height:27%;bottom:24%}.jeolla-game .jg-memory-left{left:1%}.jeolla-game .jg-memory-right{right:1%}.jeolla-game .jg-hud{left:19%;right:19%;padding:7px 9px;gap:8px}.jeolla-game .jg-playfield{width:45%;height:48%;top:55%}.jeolla-game .jg-narrative{top:17%;left:18%;right:18%}.jeolla-game .jg-footer{bottom:2%;left:2%;right:2%}}
+@media(max-height:480px){.jeolla-game .jg-hud{top:2%;padding:5px 9px}.jeolla-game .jg-playfield{top:57%;height:52%}.jeolla-game .jg-narrative{top:15%}.jeolla-game .jg-memory{height:26%;bottom:17%}.jeolla-game .jg-modal{padding:14px 24px}.jeolla-game .jg-howto{margin:9px 0;padding:6px 10px}.jeolla-game .jg-modal h2{margin:5px 0}.jeolla-game .jg-modal-note{margin:9px 0}}
