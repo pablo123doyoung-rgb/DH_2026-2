@@ -29,6 +29,10 @@ const TRAVEL = 1.7;
 const END = NOTES[NOTES.length - 1].time + GOOD;
 const PLAY_SPAN = END - COUNT_IN;
 const RESUME_LEAD = 1.2;
+// Slows the whole song (and every note with it) so first-time players get a longer, gentler run.
+const RATE = 0.9;
+const PLAY_SECONDS = PLAY_SPAN / RATE;
+const shownBpm = (bpm: number) => Math.round(bpm * RATE);
 
 const BEATS: Array<{ time: number; bar: boolean }> = (() => {
   const out: Array<{ time: number; bar: boolean }> = [];
@@ -101,7 +105,7 @@ export default function RegionalGame({ onComplete, onExit }: GameProps) {
     const c = sound.ctx;
     const tr = track.current;
     if (!c || phaseRef.current === 'paused' || phaseRef.current === 'resuming' || phaseRef.current === 'intro') return tr.offset;
-    return c.currentTime - tr.origin - latency();
+    return (c.currentTime - latency() - tr.origin) * RATE;
   }, []);
 
   const stopTrack = useCallback((fade = .06) => {
@@ -123,12 +127,13 @@ export default function RegionalGame({ onComplete, onExit }: GameProps) {
     if (!c || !sound.master) return;
     stopTrack(.03);
     const when = c.currentTime + .06;
-    track.current.origin = when - offset;
+    track.current.origin = when - offset / RATE;
     track.current.offset = offset;
     if (silent.current || !buffer.current) return;
     const src = c.createBufferSource();
     const gain = c.createGain();
     src.buffer = buffer.current;
+    src.playbackRate.value = RATE;
     gain.gain.setValueAtTime(0, when);
     gain.gain.linearRampToValueAtTime(1, when + .03);
     src.connect(gain);
@@ -248,7 +253,7 @@ export default function RegionalGame({ onComplete, onExit }: GameProps) {
             if (n.time - t > .12) break;
             if (!scheduled.current.has(n.id) && n.time - t > -.02) {
               scheduled.current.add(n.id);
-              const delay = Math.max(0, n.time - t);
+              const delay = Math.max(0, n.time - t) / RATE;
               sound.tone(n.accent ? 523.25 : 392, .18, .06, delay, 'triangle');
               sound.tone(n.accent ? 130.81 : 98, .28, .05, delay, 'sine');
             }
@@ -331,7 +336,7 @@ export default function RegionalGame({ onComplete, onExit }: GameProps) {
         <div className="jr-hud" aria-live="off">
           <div className={`jr-timer ${timeShare < .25 && phase === 'playing' ? 'is-low' : ''}`}>
             <small>{counting ? '준비' : '남은 시간'}</small>
-            <strong>{fmt(remain)}</strong>
+            <strong>{fmt(remain / RATE)}</strong>
             <span className="jr-timebar"><i style={{ transform: `scaleX(${timeShare})` }} /></span>
           </div>
           <div className="jr-goal">
@@ -345,7 +350,7 @@ export default function RegionalGame({ onComplete, onExit }: GameProps) {
       </header>
 
       <div className="jr-section" aria-live="polite">
-        {active && (counting ? <span>장단을 들어 보세요</span> : <><span key={cur.phase} className="jr-section-label">{cur.label}</span><small>{cur.bpm} BPM</small></>)}
+        {active && (counting ? <span>장단을 들어 보세요</span> : <><span key={cur.phase} className="jr-section-label">{cur.label}</span><small>{shownBpm(cur.bpm)} BPM</small></>)}
       </div>
 
       <div className="jr-stage" onPointerDown={e => {
@@ -399,7 +404,7 @@ export default function RegionalGame({ onComplete, onExit }: GameProps) {
           <ul className="jr-rules">
             <li><b>언제 누르나요?</b><span>빛 구슬이 왼쪽 고리와 겹칠 때, 음악 속 북소리에 맞춰 Space 또는 클릭.</span></li>
             <li><b>어떻게 클리어하나요?</b><span>박동 {GOAL}점을 모으는 순간 바로 클리어. 정확 2점 · 좋음 1점.</span></li>
-            <li><b>시간은요?</b><span>{Math.round(PLAY_SPAN)}초 동안 {NOTES.length}개의 박이 옵니다. 장단은 {beatmap.tempoMap[0].bpm}에서 {beatmap.tempoMap[beatmap.tempoMap.length - 1].bpm} BPM까지 빨라져요.</span></li>
+            <li><b>시간은요?</b><span>{Math.round(PLAY_SECONDS)}초 동안 {NOTES.length}개의 박이 옵니다. 장단은 {shownBpm(beatmap.tempoMap[0].bpm)}에서 {shownBpm(beatmap.tempoMap[beatmap.tempoMap.length - 1].bpm)} BPM까지 빨라져요.</span></li>
           </ul>
           {load === 'error'
             ? <div className="jr-load-error" role="alert">
