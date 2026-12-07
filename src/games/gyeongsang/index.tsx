@@ -32,7 +32,7 @@ export const stageInfo = {
   work: '누항사',
   title: '생존의 선택',
   description: '《누항사》의 화자처럼 궁핍한 숲 속 삶에 놓인 탐험가가 되어, 네 번의 선택을 거쳐 끝까지 살아남으세요.',
-  controls: '클릭·Space로 대사 넘기기, 선택지·장면 클릭 또는 ←/→ + Enter(1/2)로 선택',
+  controls: '클릭 또는 Space로 대사를 넘기고, 두 길 중 하나를 고르세요.',
 };
 
 /* ------------------------------------------------------------------ */
@@ -440,9 +440,6 @@ export default function RegionalGame({ onComplete, onExit }: GameProps) {
   const bgNow = s.bg;
 
   // 진행 표시: 질문 4개
-  const failedAt = isFail(s.node) ? ({ FAIL_PATH: 0, FAIL_PLANT: 1, FAIL_FATIGUE: 2 } as const)[s.node] : -1;
-  const qIndex = qNode ? QUESTION_ORDER.indexOf(qNode) : isSuccess(s.node) ? 4 : failedAt >= 0 ? failedAt : -1;
-  const showProgress = s.node !== 'INTRO' && s.node !== 'RULES';
 
   const explorerSrc = asset(pose === 'walk' || pose === 'plow' ? (frame ? 'characters/explorer-walk-b.svg' : 'characters/explorer-walk-a.svg') : 'characters/explorer-idle.svg');
 
@@ -561,15 +558,6 @@ export default function RegionalGame({ onComplete, onExit }: GameProps) {
       </div>
 
       {/* ---------- HUD ---------- */}
-      {showProgress && (
-        <ol className="gs-progress" aria-label="진행 상황">
-          {['갈림길', '풀죽', '소', '편지'].map((label, i) => (
-            <li key={label} className={(i < qIndex ? 'done' : i === qIndex && failedAt < 0 && qIndex < 4 ? 'now' : '') + (i === failedAt ? ' failed' : '')}>
-              <i />{label}
-            </li>
-          ))}
-        </ol>
-      )}
       {s.card && <div className="gs-card" key={s.node + s.run}>{s.card}</div>}
 
       {/* ---------- 대화창 ---------- */}
@@ -580,7 +568,6 @@ export default function RegionalGame({ onComplete, onExit }: GameProps) {
             {line.kind === 'thought' ? '「' : ''}{line.text.slice(0, s.phase === 'dialogue' ? s.chars : line.text.length)}{line.kind === 'thought' && (s.phase !== 'dialogue' || s.chars >= line.text.length) ? '」' : ''}
           </p>
           {s.phase === 'dialogue' && s.chars >= line.text.length && <span className="gs-next" aria-hidden>▼</span>}
-          {s.phase === 'dialogue' && s.run === 1 && s.node === 'INTRO' && s.line < 2 && <span className="gs-hint">클릭 또는 Space로 넘기기</span>}
 
           {choosing && choices && (
             <div className="gs-choices" role="group" aria-label="선택지">

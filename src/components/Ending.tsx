@@ -47,6 +47,7 @@ export default class Ending extends React.Component<{ onDone: () => void }, { ph
         )}
         {phase === 'eyes-open' && <div className="eye-flash" />}
         {phase === 'library-sleep' && <><div className="eyelid top opening" /><div className="eyelid bottom opening" /></>}
+        {(phase === 'wake' || phase === 'last') && <div className="book-title" aria-hidden="true">{BOOK}</div>}
         {phase === 'wake' && <DialogueBox key="reality" lines={wake} onDone={this.finish} />}
         {phase === 'last' && (
           <>

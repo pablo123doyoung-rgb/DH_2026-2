@@ -1,7 +1,7 @@
 export const stageInfo = {
   work: '관동별곡', title: '관동의 길',
   description: '점점 빨라지는 동해안 길을 달리며 관동의 네 풍경에 깃든 빛을 모으세요. 끝까지 달리면 연꽃 조각을 얻습니다.',
-  controls: 'Space · ↑ · 클릭으로 점프(공중에서 한 번 더) / Esc 일시정지',
+  controls: 'Space 또는 클릭으로 점프, 공중에서 한 번 더.',
 };
 
 export const stageData = {

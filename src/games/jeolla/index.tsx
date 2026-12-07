@@ -7,7 +7,7 @@ export const stageInfo = {
   work: '춘향전',
   title: '사랑의 박동',
   description: '광한루에 남은 약속의 빛을 따라 장단을 맞추고 생명의 맥박을 모으세요.',
-  controls: '빛 구슬이 왼쪽 판정 고리와 겹치는 순간 Space 키를 누르거나 클릭하세요. Esc는 일시정지입니다.',
+  controls: '빛 구슬이 고리에 닿는 순간 Space 또는 클릭.',
 };
 
 type Phase = 'intro' | 'countin' | 'playing' | 'paused' | 'cleared' | 'success' | 'failed';
@@ -276,7 +276,7 @@ export default function RegionalGame({ onComplete, onExit }: GameProps) {
           </div>
           {fbAlive && fb.text && <p className={`jr-feedback tone-${fb.tone}`} key={fb.at}>{fb.text}</p>}
         </div>
-        <p className="jr-hint">{phase === 'playing' ? '빛 구슬이 고리에 겹칠 때 Space · 클릭' : phase === 'countin' ? '네 번째 박 다음부터 구슬이 고리에 닿아요' : ''}</p>
+        <p className="jr-hint">{phase === 'countin' ? '네 번째 박 다음부터 구슬이 고리에 닿아요' : ''}</p>
       </div>
 
       {phase === 'intro' && <div className="jg-overlay">
