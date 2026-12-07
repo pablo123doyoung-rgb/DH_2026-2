@@ -114,3 +114,25 @@ button.dialogue{color:#f7e9d0!important;z-index:12!important}.dialogue .speech p
 @media(prefers-reduced-motion:reduce){.page-flip i,.toc-shown,.prologue-toc{animation:none}.page-flip i{opacity:0}}
 
 .dialogue .portrait{background:#17303a!important}.dialogue .portrait img{transition:none!important;animation:none!important}
+/* v9 · 세 마음 서사 */
+.reward-meaning{margin:.2cqw 0 0;font-size:1.15cqw;color:#6b5236;letter-spacing:.02em}
+.reward-count{margin:.4cqw 0;font-size:1.1cqw;color:#7a6242;letter-spacing:.1em}.reward-count b{font-size:2cqw;color:#8a3b2a}
+.reward-record{margin:0;font-size:1cqw;color:#7a6242}
+.reward-scene .dialogue{z-index:20}
+.reward-scene:has(.dialogue) .reward-panel{transform:translateY(-12%) scale(.92);transition:transform .6s ease}
+.resonance{position:absolute;inset:0;pointer-events:none;z-index:5}
+.res-word{position:absolute;top:22%;font-size:2.4cqw;letter-spacing:.3em;color:#fff4d8;text-shadow:0 0 1.6cqw #f6d48f,0 0 3cqw #f6d48f99;opacity:0;animation:res-in 1.4s ease forwards}
+.res-word.gangwon{left:12%;animation-delay:.2s}.res-word.gyeongsang{left:50%;transform:translateX(-50%);top:9%;animation-delay:.6s}.res-word.jeolla{right:12%;animation-delay:1s}
+@keyframes res-in{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:blur(0)}}
+.resonating .inventory .slot.owned{animation:res-pulse 1.6s ease-in-out infinite}
+.resonating .inventory .slot.owned:nth-child(2){animation-delay:.25s}.resonating .inventory .slot.owned:nth-child(3){animation-delay:.5s}
+@keyframes res-pulse{50%{filter:drop-shadow(0 0 .9cqw #ffe3a0) brightness(1.18);transform:translateY(-.3cqw)}}
+.sea-gate{position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(0deg,#1d6f7ccc,#1d6f7c00);opacity:0;animation:gate 2.4s 1.2s ease forwards}
+@keyframes gate{to{opacity:1}}
+.intro-monologue{font-style:normal;color:#6b4a2e!important;border-left:0;margin:.4cqw 0 .8cqw!important;font-size:1.15cqw!important;line-height:1.6}
+.ritual-text{display:flex;flex-direction:column;align-items:center;gap:.4cqw}
+.ritual-text span{display:inline-block;font-size:1.3cqw;letter-spacing:.4em;opacity:0;animation:res-in .9s ease forwards}
+.ritual-text span:nth-child(2){animation-delay:.45s}.ritual-text span:nth-child(3){animation-delay:.9s}
+.ritual-text b{font-weight:400;opacity:0;animation:res-in 1s 1.4s ease forwards}
+.ritual-text{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:1.2cqw}.ritual-text b{flex-basis:100%;text-align:center}
+.ending-quote.library-end p{letter-spacing:.2em}

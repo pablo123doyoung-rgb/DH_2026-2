@@ -3,7 +3,45 @@ import type { GameResult, Place, Progress, Region, Settings } from '../types/gam
 export const BOOK = '한국고전모음';
 export const ORDER: Region[] = ['gangwon', 'gyeongsang', 'jeolla'];
 export const NAMES: Record<Place, string> = { gangwon: '강원', jeolla: '전라', gyeongsang: '경상', 'dragon-palace': '용궁', seoul: '서울·경기', chungcheong: '충청', jeju: '제주', heaven: '천계' };
-export const PIECES: Record<Region, string> = { gangwon: '왼쪽 꽃잎', jeolla: '중앙 꽃잎', gyeongsang: '오른쪽 꽃잎' };
+export const VALUES: Record<Region, string> = { gangwon: '희망', gyeongsang: '의지', jeolla: '사랑' };
+export const PIECES: Record<Region, string> = { gangwon: '희망의 조각', gyeongsang: '의지의 조각', jeolla: '사랑의 조각' };
+export const PIECE_MEANING: Record<Region, string> = {
+  gangwon: '어둠과 역경 너머 다시 찾아오는 빛',
+  gyeongsang: '역경 속에서도 자신의 삶을 이어가는 마음',
+  jeolla: '시간과 역경을 넘어 서로를 잊지 않는 마음',
+};
+type Line = { speaker: string; text: string; portrait: string };
+const me = (text: string): Line => ({ speaker: '나', text, portrait: 'explorer' });
+/** Short monologue shown when each chapter opens, before the rules panel. */
+export const ENTRY_LINE: Record<Region | 'dragon-palace', string> = {
+  gangwon: '「책의 첫 번째 이야기, 관동별곡이네. 이 바닷길 끝에 첫 번째 조각이 있겠지?」',
+  gyeongsang: '「이번 이야기는 상황이 꽤 어려워 보이는데… 내가 이 사람이라면 어떤 선택을 했을까?」',
+  jeolla: '「춘향이와 몽룡이라면 나도 알지. 두 사람의 마음을 이어 주면 마지막 조각을 찾을 수 있을까?」',
+  'dragon-palace': '「책의 마지막 이야기, 심청전. 청이가 이 물결 아래 어딘가에 있어.」',
+};
+/** Monologue after the piece is found, ending with the bridge to the next chapter. */
+export const CLEAR_LINES: Record<Region, Line[]> = {
+  gangwon: [
+    me('「그렇게 거센 풍랑이 지나갔는데도, 달은 다시 떠오르는구나.」'),
+    me('「청이에게도 다시 빛이 찾아올 수 있겠지.」'),
+    me('「첫 번째 조각을 찾았어. 다음 이야기는… 누항사네.」'),
+  ],
+  gyeongsang: [
+    me('「어느 쪽을 고르든, 살아가려는 마음만은 같았구나.」'),
+    me('「청이에게도 자기 삶을 이어 갈 기회가 필요해.」'),
+    me('「이제 하나만 더 찾으면 돼. 다음 장은 춘향전이지.」'),
+  ],
+  jeolla: [
+    me('「아무리 멀리 떨어져 있어도, 두 사람은 서로를 잊지 않았구나.」'),
+    me('「이제 청이가 아버지에게 돌아갈 차례야.」'),
+  ],
+};
+/** Plays once all three pieces are gathered, while the pieces resonate. */
+export const ALL_PIECES_LINES: Line[] = [
+  me('「희망, 의지, 사랑. 드디어 세 조각을 다 모았어.」'),
+  me('「잠깐, 조각들이 서로 빛나고 있어…!」'),
+  me('「책의 마지막 이야기는 심청전. 이제 용궁으로 가면 되는 거야.」'),
+];
 
 export type Chapter = Region | 'dragon-palace';
 export const CHAPTERS: Chapter[] = [...ORDER, 'dragon-palace'];

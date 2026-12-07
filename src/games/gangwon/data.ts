@@ -100,4 +100,4 @@ export const PHYSICS_END = 36.4;
 export const FINALE_CARD = 38.4;
 export const CONTINUE_AT = 39.2;
 export const RUN_END = 45;
-export const finishText = '정철은 관동 팔경을 유람하며 일출에서 포부를, 경포호에서 맑은 마음을, 오십천에서 임금을 향한 그리움을 노래했다. 망양정에서 바라본 달을 그는 ‘백련화’라 불렀다. 그 흰 꽃의 빛이 첫 번째 꽃잎이 된다.';
+export const finishText = '정철은 관동 팔경을 유람하며 일출에서 포부를, 경포호에서 맑은 마음을, 오십천에서 임금을 향한 그리움을 노래했다. 망양정에서 거센 풍랑이 잦아든 뒤 떠오른 달을 그는 ‘백련화’라 불렀다. 그 달빛이 바위 끝에 닿은 자리에서, 희망의 조각이 피어난다.';
