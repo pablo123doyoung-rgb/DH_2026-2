@@ -1,0 +1,569 @@
+{
+  "schemaVersion": 2,
+  "title": "달빛에 맞춘 약속 – 질주하는 마음",
+  "audioFile": "chunhyang_accelerando.mp3",
+  "bpmMode": "variable-step",
+  "beatsPerBar": 4,
+  "audioOffsetSeconds": 0,
+  "countInSeconds": 2.142857,
+  "firstPlayableNoteSeconds": 2.142857,
+  "lastPlayableNoteSeconds": 37.626531,
+  "playEndSeconds": 38.001531,
+  "audioDurationSeconds": 39.151542,
+  "tempoMap": [
+    {
+      "bpm": 112,
+      "startSeconds": 0,
+      "startBeat": 0
+    },
+    {
+      "bpm": 124,
+      "startSeconds": 10.714286,
+      "startBeat": 20
+    },
+    {
+      "bpm": 136,
+      "startSeconds": 18.456221,
+      "startBeat": 36
+    },
+    {
+      "bpm": 148,
+      "startSeconds": 25.515045,
+      "startBeat": 52
+    },
+    {
+      "bpm": 160,
+      "startSeconds": 32.001531,
+      "startBeat": 68
+    }
+  ],
+  "phases": [
+    {
+      "phase": 1,
+      "bpm": 112,
+      "startSeconds": 2.142857,
+      "endSeconds": 10.714286,
+      "label": "설렘"
+    },
+    {
+      "phase": 2,
+      "bpm": 124,
+      "startSeconds": 10.714286,
+      "endSeconds": 18.456221,
+      "label": "약속"
+    },
+    {
+      "phase": 3,
+      "bpm": 136,
+      "startSeconds": 18.456221,
+      "endSeconds": 25.515045,
+      "label": "두근거림"
+    },
+    {
+      "phase": 4,
+      "bpm": 148,
+      "startSeconds": 25.515045,
+      "endSeconds": 32.001531,
+      "label": "고조"
+    },
+    {
+      "phase": 5,
+      "bpm": 160,
+      "startSeconds": 32.001531,
+      "endSeconds": 38.001531,
+      "label": "클라이맥스"
+    }
+  ],
+  "notes": [
+    {
+      "id": 1,
+      "time": 2.142857,
+      "beat": 4,
+      "phase": 1,
+      "bpm": 112,
+      "accent": true
+    },
+    {
+      "id": 2,
+      "time": 3.214286,
+      "beat": 6,
+      "phase": 1,
+      "bpm": 112,
+      "accent": false
+    },
+    {
+      "id": 3,
+      "time": 4.285714,
+      "beat": 8,
+      "phase": 1,
+      "bpm": 112,
+      "accent": true
+    },
+    {
+      "id": 4,
+      "time": 5.357143,
+      "beat": 10,
+      "phase": 1,
+      "bpm": 112,
+      "accent": false
+    },
+    {
+      "id": 5,
+      "time": 6.428571,
+      "beat": 12,
+      "phase": 1,
+      "bpm": 112,
+      "accent": true
+    },
+    {
+      "id": 6,
+      "time": 7.5,
+      "beat": 14,
+      "phase": 1,
+      "bpm": 112,
+      "accent": false
+    },
+    {
+      "id": 7,
+      "time": 8.571429,
+      "beat": 16,
+      "phase": 1,
+      "bpm": 112,
+      "accent": true
+    },
+    {
+      "id": 8,
+      "time": 9.642857,
+      "beat": 18,
+      "phase": 1,
+      "bpm": 112,
+      "accent": false
+    },
+    {
+      "id": 9,
+      "time": 10.714286,
+      "beat": 20,
+      "phase": 2,
+      "bpm": 124,
+      "accent": true
+    },
+    {
+      "id": 10,
+      "time": 11.198157,
+      "beat": 21,
+      "phase": 2,
+      "bpm": 124,
+      "accent": false
+    },
+    {
+      "id": 11,
+      "time": 12.165899,
+      "beat": 23,
+      "phase": 2,
+      "bpm": 124,
+      "accent": false
+    },
+    {
+      "id": 12,
+      "time": 12.64977,
+      "beat": 24,
+      "phase": 2,
+      "bpm": 124,
+      "accent": true
+    },
+    {
+      "id": 13,
+      "time": 13.617512,
+      "beat": 26,
+      "phase": 2,
+      "bpm": 124,
+      "accent": false
+    },
+    {
+      "id": 14,
+      "time": 14.101382,
+      "beat": 27,
+      "phase": 2,
+      "bpm": 124,
+      "accent": false
+    },
+    {
+      "id": 15,
+      "time": 14.585253,
+      "beat": 28,
+      "phase": 2,
+      "bpm": 124,
+      "accent": true
+    },
+    {
+      "id": 16,
+      "time": 15.069124,
+      "beat": 29,
+      "phase": 2,
+      "bpm": 124,
+      "accent": false
+    },
+    {
+      "id": 17,
+      "time": 16.036866,
+      "beat": 31,
+      "phase": 2,
+      "bpm": 124,
+      "accent": false
+    },
+    {
+      "id": 18,
+      "time": 16.520737,
+      "beat": 32,
+      "phase": 2,
+      "bpm": 124,
+      "accent": true
+    },
+    {
+      "id": 19,
+      "time": 17.488479,
+      "beat": 34,
+      "phase": 2,
+      "bpm": 124,
+      "accent": false
+    },
+    {
+      "id": 20,
+      "time": 17.97235,
+      "beat": 35,
+      "phase": 2,
+      "bpm": 124,
+      "accent": false
+    },
+    {
+      "id": 21,
+      "time": 18.456221,
+      "beat": 36,
+      "phase": 3,
+      "bpm": 136,
+      "accent": true
+    },
+    {
+      "id": 22,
+      "time": 18.897398,
+      "beat": 37,
+      "phase": 3,
+      "bpm": 136,
+      "accent": false
+    },
+    {
+      "id": 23,
+      "time": 19.779751,
+      "beat": 39,
+      "phase": 3,
+      "bpm": 136,
+      "accent": false
+    },
+    {
+      "id": 24,
+      "time": 20.220927,
+      "beat": 40,
+      "phase": 3,
+      "bpm": 136,
+      "accent": true
+    },
+    {
+      "id": 25,
+      "time": 21.10328,
+      "beat": 42,
+      "phase": 3,
+      "bpm": 136,
+      "accent": false
+    },
+    {
+      "id": 26,
+      "time": 21.544456,
+      "beat": 43,
+      "phase": 3,
+      "bpm": 136,
+      "accent": false
+    },
+    {
+      "id": 27,
+      "time": 21.985633,
+      "beat": 44,
+      "phase": 3,
+      "bpm": 136,
+      "accent": true
+    },
+    {
+      "id": 28,
+      "time": 22.426809,
+      "beat": 45,
+      "phase": 3,
+      "bpm": 136,
+      "accent": false
+    },
+    {
+      "id": 29,
+      "time": 23.309162,
+      "beat": 47,
+      "phase": 3,
+      "bpm": 136,
+      "accent": false
+    },
+    {
+      "id": 30,
+      "time": 23.750339,
+      "beat": 48,
+      "phase": 3,
+      "bpm": 136,
+      "accent": true
+    },
+    {
+      "id": 31,
+      "time": 24.632692,
+      "beat": 50,
+      "phase": 3,
+      "bpm": 136,
+      "accent": false
+    },
+    {
+      "id": 32,
+      "time": 25.073868,
+      "beat": 51,
+      "phase": 3,
+      "bpm": 136,
+      "accent": false
+    },
+    {
+      "id": 33,
+      "time": 25.515045,
+      "beat": 52,
+      "phase": 4,
+      "bpm": 148,
+      "accent": true
+    },
+    {
+      "id": 34,
+      "time": 25.92045,
+      "beat": 53,
+      "phase": 4,
+      "bpm": 148,
+      "accent": false
+    },
+    {
+      "id": 35,
+      "time": 26.325856,
+      "beat": 54,
+      "phase": 4,
+      "bpm": 148,
+      "accent": false
+    },
+    {
+      "id": 36,
+      "time": 27.136666,
+      "beat": 56,
+      "phase": 4,
+      "bpm": 148,
+      "accent": true
+    },
+    {
+      "id": 37,
+      "time": 27.542072,
+      "beat": 57,
+      "phase": 4,
+      "bpm": 148,
+      "accent": false
+    },
+    {
+      "id": 38,
+      "time": 27.947477,
+      "beat": 58,
+      "phase": 4,
+      "bpm": 148,
+      "accent": false
+    },
+    {
+      "id": 39,
+      "time": 28.758288,
+      "beat": 60,
+      "phase": 4,
+      "bpm": 148,
+      "accent": true
+    },
+    {
+      "id": 40,
+      "time": 29.163693,
+      "beat": 61,
+      "phase": 4,
+      "bpm": 148,
+      "accent": false
+    },
+    {
+      "id": 41,
+      "time": 29.569099,
+      "beat": 62,
+      "phase": 4,
+      "bpm": 148,
+      "accent": false
+    },
+    {
+      "id": 42,
+      "time": 30.37991,
+      "beat": 64,
+      "phase": 4,
+      "bpm": 148,
+      "accent": true
+    },
+    {
+      "id": 43,
+      "time": 30.785315,
+      "beat": 65,
+      "phase": 4,
+      "bpm": 148,
+      "accent": false
+    },
+    {
+      "id": 44,
+      "time": 31.19072,
+      "beat": 66,
+      "phase": 4,
+      "bpm": 148,
+      "accent": false
+    },
+    {
+      "id": 45,
+      "time": 32.001531,
+      "beat": 68,
+      "phase": 5,
+      "bpm": 160,
+      "accent": true
+    },
+    {
+      "id": 46,
+      "time": 32.376531,
+      "beat": 69,
+      "phase": 5,
+      "bpm": 160,
+      "accent": false
+    },
+    {
+      "id": 47,
+      "time": 32.751531,
+      "beat": 70,
+      "phase": 5,
+      "bpm": 160,
+      "accent": false
+    },
+    {
+      "id": 48,
+      "time": 33.126531,
+      "beat": 71,
+      "phase": 5,
+      "bpm": 160,
+      "accent": false
+    },
+    {
+      "id": 49,
+      "time": 33.501531,
+      "beat": 72,
+      "phase": 5,
+      "bpm": 160,
+      "accent": true
+    },
+    {
+      "id": 50,
+      "time": 33.876531,
+      "beat": 73,
+      "phase": 5,
+      "bpm": 160,
+      "accent": false
+    },
+    {
+      "id": 51,
+      "time": 34.251531,
+      "beat": 74,
+      "phase": 5,
+      "bpm": 160,
+      "accent": false
+    },
+    {
+      "id": 52,
+      "time": 34.626531,
+      "beat": 75,
+      "phase": 5,
+      "bpm": 160,
+      "accent": false
+    },
+    {
+      "id": 53,
+      "time": 35.001531,
+      "beat": 76,
+      "phase": 5,
+      "bpm": 160,
+      "accent": true
+    },
+    {
+      "id": 54,
+      "time": 35.376531,
+      "beat": 77,
+      "phase": 5,
+      "bpm": 160,
+      "accent": false
+    },
+    {
+      "id": 55,
+      "time": 35.751531,
+      "beat": 78,
+      "phase": 5,
+      "bpm": 160,
+      "accent": false
+    },
+    {
+      "id": 56,
+      "time": 36.126531,
+      "beat": 79,
+      "phase": 5,
+      "bpm": 160,
+      "accent": false
+    },
+    {
+      "id": 57,
+      "time": 36.501531,
+      "beat": 80,
+      "phase": 5,
+      "bpm": 160,
+      "accent": true
+    },
+    {
+      "id": 58,
+      "time": 36.876531,
+      "beat": 81,
+      "phase": 5,
+      "bpm": 160,
+      "accent": false
+    },
+    {
+      "id": 59,
+      "time": 37.251531,
+      "beat": 82,
+      "phase": 5,
+      "bpm": 160,
+      "accent": false
+    },
+    {
+      "id": 60,
+      "time": 37.626531,
+      "beat": 83,
+      "phase": 5,
+      "bpm": 160,
+      "accent": false
+    }
+  ],
+  "noteCount": 60,
+  "suggestedScoring": {
+    "perfectWindowMs": 85,
+    "goodWindowMs": 145,
+    "perfectPoints": 2,
+    "goodPoints": 1,
+    "targetPoints": 89,
+    "maxPoints": 120
+  },
+  "timingSource": "Use each notes[i].time directly as seconds from audio start; never derive note times from a constant BPM or a separate wall clock. Each note has a distinct audible percussive accent. Immediate success when target reached; failure when last note expires if target not reached."
+}
