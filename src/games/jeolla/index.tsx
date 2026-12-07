@@ -411,13 +411,13 @@ export default function RegionalGame({ onComplete, onExit }: GameProps) {
                 <p>음악을 불러오지 못했어요.</p>
                 <div className="jg-result-actions">
                   <button className="jg-primary" onClick={fetchTrack} autoFocus>다시 불러오기 <span>↻</span></button>
-                  <button className="jg-secondary" onClick={() => void begin(true)}>박자음만으로 시작</button>
+                  <button className="jg-secondary" onClick={() => void begin(true)}>비트 소리만으로 시작</button>
                 </div>
               </div>
             : <button className="jg-primary" onClick={() => void begin()} disabled={load !== 'ready'} autoFocus>
                 {load === 'ready' ? <>장단 시작하기 <span>→</span></> : '음악을 준비하고 있어요'}
               </button>}
-          <small className="jr-modal-foot">시작하면 네 박의 준비 장단이 먼저 울립니다 · Esc 일시정지</small>
+          <small className="jr-modal-foot">시작하면 준비 비트 네 번이 먼저 울립니다 · Esc 일시정지</small>
         </div>
       </div>}
 
