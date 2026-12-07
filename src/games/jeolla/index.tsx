@@ -404,7 +404,7 @@ export default function RegionalGame({ onComplete, onExit }: GameProps) {
           <ul className="jr-rules">
             <li><b>언제 누르나요?</b><span>빛 구슬이 왼쪽 고리와 겹칠 때, 음악 속 북소리에 맞춰 Space 또는 클릭.</span></li>
             <li><b>어떻게 클리어하나요?</b><span>박동 {GOAL}점을 모으는 순간 바로 클리어. 정확 2점 · 좋음 1점.</span></li>
-            <li><b>시간은요?</b><span>{Math.round(PLAY_SECONDS)}초 동안 {NOTES.length}개의 박이 옵니다. 장단은 {shownBpm(beatmap.tempoMap[0].bpm)}에서 {shownBpm(beatmap.tempoMap[beatmap.tempoMap.length - 1].bpm)} BPM까지 빨라져요.</span></li>
+            <li><b>시간은요?</b><span>{Math.round(PLAY_SECONDS)}초 동안 {NOTES.length}개의 비트가 옵니다. 장단은 {shownBpm(beatmap.tempoMap[0].bpm)}에서 {shownBpm(beatmap.tempoMap[beatmap.tempoMap.length - 1].bpm)} BPM까지 빨라져요.</span></li>
           </ul>
           {load === 'error'
             ? <div className="jr-load-error" role="alert">
