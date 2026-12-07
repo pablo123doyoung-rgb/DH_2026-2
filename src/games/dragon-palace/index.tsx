@@ -1,8 +1,8 @@
 import React from 'react';import {Region} from '../../types/game';import {ORDER,PIECES} from '../../state/progress';import {asset} from '../../assets';import {sound} from '../../state/audio';import {Background,Button,Character} from '../../components/Common';import DialogueBox from '../../components/DialogueBox';
-const paths:Record<Region,string>={gangwon:'M90 187 C42 168 6 112 8 32 C48 47 72 79 77 116 Q81 160 90 187Z',jeolla:'M90 187 C62 150 56 68 90 7 C124 68 118 150 90 187Z',gyeongsang:'M90 187 Q99 160 103 116 C108 79 132 47 172 32 C174 112 138 168 90 187Z'};
+const paths:Record<Region,string>={gangwon:'M90 187 C42 168 6 112 8 32 C48 47 72 79 77 116 Q81 160 90 187Z',gyeongsang:'M90 187 C62 150 56 68 90 7 C124 68 118 150 90 187Z',jeolla:'M90 187 Q99 160 103 116 C108 79 132 47 172 32 C174 112 138 168 90 187Z'};
 const lines=[{speaker:'용왕',text:'그대가 가져온 것은 단순한 꽃잎이 아니로구나.',portrait:'king'},{speaker:'용왕',text:'역경 너머의 희망, 삶을 이어 가는 의지, 서로를 잊지 않는 사랑.',portrait:'king'},{speaker:'용왕',text:'이제 그 세 마음을 하나의 연꽃으로 피워 보아라.',portrait:'king'}];
 const after=[{speaker:'용왕',text:'세 이야기 속 마음이 마침내 하나의 연꽃으로 피어났구나.',portrait:'king'},{speaker:'용왕',text:'청아, 이제 돌아가거라. 네 아버지가 기다리고 있느니라.',portrait:'king'}];
-export const stageInfo={work:'심청전',title:'용궁 · 연꽃의 약속',description:'세 이야기에서 모은 연꽃 조각을 제자리에 놓아 심청을 지상으로 돌려보내세요.',controls:'마우스로 꽃잎을 끌어 알맞은 모양에 놓기. 키보드는 꽃잎과 빈칸을 차례로 선택.'};
+export const stageInfo={work:'심청전',title:'용궁 · 연꽃의 약속',description:'세 이야기에서 모은 연꽃 조각을 제자리에 놓아 심청을 지상으로 돌려보내세요.',controls:'꽃잎을 끌어 알맞은 자리에 놓으세요.'};
 interface Props{pieces:Region[];onComplete:()=>void;onExit:()=>void}
 interface Drag {r:Region;x:number;y:number}
 interface State{phase:'entry'|'dialogue'|'puzzle'|'bloom'|'promise'|'rise';placed:Region[];drag:Drag|null;selected:Region|null;hint:string}
