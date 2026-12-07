@@ -9,6 +9,12 @@ import Inventory from './Inventory';
 
 type Phase = 'found' | 'resonate' | 'ready';
 
+const REWARD_ART: Record<Region, string> = {
+  gangwon: 'gangwon-moon',
+  gyeongsang: 'gyeongsang-intro',
+  jeolla: 'jeolla-intro',
+};
+
 interface Props { p: Progress; r: Region; result: GameResult; isNew: boolean; onDone: () => void }
 
 export default function RewardModal({ p, r, result, isNew, onDone }: Props) {
@@ -19,9 +25,10 @@ export default function RewardModal({ p, r, result, isNew, onDone }: Props) {
     if (all) { sound.effect('bloom'); setPhase('resonate'); } else setPhase('ready');
   };
   const resonating = phase === 'resonate' || (phase === 'ready' && all && isNew);
+  const scene = resonating ? 'resonance' : REWARD_ART[r];
 
   return (
-    <Background name="dream" className={'reward-scene ' + r + (resonating ? ' resonating' : '')}>
+    <Background name={scene} className={'reward-scene ' + r + (resonating ? ' resonating' : '')}>
       <div className="reward-panel">
         <div className="kicker">{chapterLabel(r)} · {NAMES[r]}</div>
         <div className="reward-art">

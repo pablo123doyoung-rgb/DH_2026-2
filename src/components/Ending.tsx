@@ -36,7 +36,7 @@ export default class Ending extends React.Component<{ onDone: () => void }, { ph
   render() {
     const { phase } = this.state;
     const reality = phase === 'library-sleep' || phase === 'wake' || phase === 'last';
-    const background = reality ? (phase === 'library-sleep' ? 'library-sleep' : 'library-wake') : phase === 'eyes-closed' || phase === 'eyes-open' ? phase : 'reunion';
+    const background = reality ? (phase === 'library-sleep' ? 'library-sleep' : 'library-wake') : phase === 'eyes-open' || phase === 'thanks' ? 'eyes-open' : 'reunion';
     return (
       <Background name={background} className={'ending-scene ' + phase}>
         {(phase === 'reunion' || phase === 'thanks') && (
