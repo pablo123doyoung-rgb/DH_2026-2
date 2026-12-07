@@ -13,9 +13,9 @@ const SCREEN_ART: Partial<Record<Screen, string[]>> = {
   prologue: painted(['library-awake', 'library-sleep', 'dream-alone', 'dream-father']),
   map: [...painted(['map']), ...pieces],
   intro: painted(['gangwon-intro', 'jeolla-intro', 'gyeongsang-intro', 'portrait-explorer']),
-  reward: [...painted(['dream-father']), ...pieces],
-  palace: painted(['palace', 'palace-king', 'portrait-king', 'portrait-simcheong', 'simcheong-sprite']),
-  ending: painted(['reunion', 'eyes-closed', 'eyes-open', 'library-sleep', 'library-wake', 'portrait-father', 'portrait-father-open']),
+  reward: [...painted(['gangwon-moon', 'gyeongsang-intro', 'jeolla-intro', 'resonance']), ...pieces],
+  palace: painted(['palace', 'palace-king', 'lotus-rise', 'portrait-king', 'portrait-simcheong', 'simcheong-sprite']),
+  ending: painted(['reunion', 'eyes-open', 'library-sleep', 'library-wake', 'portrait-father', 'portrait-father-open']),
 };
 
 const ORDER: Screen[] = ['title', 'prologue', 'map', 'intro', 'reward', 'palace', 'ending'];

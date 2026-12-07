@@ -14,9 +14,12 @@ const lines = [
   { speaker: '심봉사', text: '나그네여… 혹시 내 말이 들리는가?', portrait: 'father' },
   { speaker: '심봉사', text: '내 딸 청이가 나를 위해 인당수에 몸을 던졌네.', portrait: 'father' },
   { speaker: '심봉사', text: '그 아이를 다시 만날 수만 있다면… 무엇이든 할 텐데.', portrait: 'father' },
-  { speaker: '나', text: '「심봉사…? 그럼 여긴 마지막 장, 심청전 속이잖아.」 어르신, 제가 청이를 꼭 찾아오겠습니다.', portrait: 'explorer' },
-  { speaker: '심봉사', text: '자네가 펼친 그 책을 첫 장부터 차례로 걸어가게. 관동의 바다, 누항의 초가, 남원의 광한루를 지날 때마다 연꽃 조각이 하나씩 피어날 걸세.', portrait: 'father' },
-  { speaker: '심봉사', text: '세 조각을 모두 품고 마지막 장 용궁에 이르면, 청이가 돌아올 길도 다시 열릴 걸세.', portrait: 'father' },
+  { speaker: '나', text: '「심봉사…? 그럼 여긴 책의 마지막 장, 심청전 속이잖아.」', portrait: 'explorer' },
+  { speaker: '심봉사', text: '청이를 다시 지상으로 데려오려면, 세 이야기 속에 흩어진 연꽃 조각을 모아야 한다네.', portrait: 'father' },
+  { speaker: '심봉사', text: '그 조각에는 희망과 의지, 그리고 사랑이 깃들어 있지. 셋이 모두 모이면 용궁으로 가는 길이 열릴 걸세.', portrait: 'father' },
+  { speaker: '나', text: '「세 이야기라면… 아까 목차에서 본 관동별곡, 누항사, 춘향전?」', portrait: 'explorer' },
+  { speaker: '심봉사', text: '부디… 우리 청이를 찾아 주게.', portrait: 'father' },
+  { speaker: '나', text: '걱정하지 마세요. 제가 꼭 찾아올게요.', portrait: 'explorer' },
 ];
 
 type Phase = 'library' | 'sleep' | 'dream';

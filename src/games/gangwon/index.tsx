@@ -176,7 +176,7 @@ export default function Gangwon({ onComplete, onExit }: GameProps) {
       <div className="gw-intro">
         <p className="gw-author"><span /> 정철 · 관동별곡</p>
         <h1>관동의 길</h1>
-        <p className="gw-lede">정철이 걸었던 동해안 팔경에는 아직 그때의 빛이 남아 있다.<br />네 풍경의 빛을 모으면, 첫 번째 꽃잎이 깨어난다.</p>
+        <p className="gw-lede">정철이 걸었던 동해안 팔경에는 아직 그때의 빛이 남아 있다.<br />풍랑을 넘어 마지막 풍경에 닿으면, 희망의 조각이 깨어난다.</p>
         <ul className="gw-rules">
           <li><b>점점 빨라지는 길</b><span>달리기는 자동, 점프만 하면 됩니다</span></li>
           <li><b>2단 점프</b><span>공중에서 한 번 더 눌러 높은 파도를 넘으세요</span></li>

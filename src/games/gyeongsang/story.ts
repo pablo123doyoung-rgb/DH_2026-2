@@ -155,13 +155,13 @@ export const FAIL_TEXT: Record<'FAIL_PATH' | 'FAIL_PLANT' | 'FAIL_FATIGUE', stri
 export const SUCCESS_TEXT: Record<'SUCCESS_CITY' | 'SUCCESS_NATURE', { ending: string; text: string }> = {
   SUCCESS_CITY: {
     ending: '도시로 돌아가 생존',
-    text: '도시에 돌아가서도 자연 속에서 보낸 기억을 계속해서 뜻깊게 간직하시겠군요! 생존을 축하드립니다.',
+    text: '숲에서 버틴 날들을 품고 도시로 돌아가기로 했습니다. 떠나는 길목, 꽉 쥔 손바닥 안에서 무언가 단단한 것이 빛나기 시작합니다.',
   },
   SUCCESS_NATURE: {
     ending: '자연에 남아 생존',
-    text: '안빈낙도의 정신을 가지고 자연과 더불어 살기로 하셨군요! 생존을 축하드립니다.',
+    text: '가난해도 마음 편히, 자연과 더불어 살기로 했습니다. 새벽 초가의 굴뚝 연기 사이로, 무언가 단단한 것이 빛나기 시작합니다.',
   },
 };
 
 /** [통합] 두 성공 결말 뒤에 동일하게 붙는 공통 서사 연결 문구 (탐험가 독백) */
-export const SUCCESS_BRIDGE = '이 숲에서 얻은 기억을 간직하자. 아직 심청을 만나러 갈 길이 남아 있다.';
+export const SUCCESS_BRIDGE = '어떤 삶을 고르든, 끝까지 살아 내겠다는 마음. 이게 의지의 조각이구나.';

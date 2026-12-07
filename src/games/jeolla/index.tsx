@@ -83,7 +83,9 @@ export default function RegionalGame({ onComplete, onExit }: GameProps) {
       s.combo++;
       s.best = Math.max(s.best, s.combo);
       const lean = delta === null || result === 'perfect' ? '' : delta < 0 ? ' · 조금 빨라요' : ' · 조금 느려요';
-      feedback.current = { text: (result === 'perfect' ? '정확해요' : '좋아요') + lean, tone: result, at: t };
+      feedback.current = s.combo > 0 && s.combo % 8 === 0
+        ? { text: `${s.combo}연속 · 마음이 이어져요`, tone: 'perfect', at: t }
+        : { text: (result === 'perfect' ? '정확해요' : '좋아요') + lean, tone: result, at: t };
       sound.tone(result === 'perfect' ? 1046.5 : 784, .22, .09, 0, 'triangle');
     }
     if (s.points >= GOAL && phaseRef.current === 'playing') {
@@ -307,8 +309,8 @@ export default function RegionalGame({ onComplete, onExit }: GameProps) {
       {phase === 'cleared' && <div className="jr-cleared" role="status"><span>목표 달성</span><b>약속의 빛이 모였습니다</b></div>}
 
       {phase === 'success' && <div className="jg-overlay"><div className="jg-modal jg-result">
-        <span className="jg-result-seal">花</span><span className="jg-overline">약속이 이어졌습니다</span><h2>빛이 모였습니다</h2>
-        <p>춘향과 몽룡의 변치 않은 약속이 생명의 박동이 되어 연꽃으로 스며듭니다.</p>
+        <span className="jg-result-seal">花</span><span className="jg-overline">약속이 이어졌습니다</span><h2>두 마음이 이어졌습니다</h2>
+        <p>멀리 떨어져서도 잊지 않은 춘향과 몽룡의 약속. 두 박동이 하나로 겹친 자리에 사랑의 조각이 피어납니다.</p>
         <div className="jr-summary">
           <div><b>{s.points}</b><small>맥박</small></div>
           <div><b>{s.hits}/{NOTES.length}</b><small>적중</small></div>
