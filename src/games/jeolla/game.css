@@ -155,3 +155,19 @@
 .jeolla-game .jr-demo{height:34px;margin:10px 0}
 .jeolla-game .jr-rules{gap:6px;margin-bottom:12px}
 .jeolla-game .jr-rules li{padding:6px 12px}
+.jeolla-game .jg-warmth{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 62%,rgba(244,181,201,.32),rgba(228,194,140,.12) 45%,transparent 72%);opacity:0;transition:opacity 1.6s ease}
+.jeolla-game.heat-1 .jg-warmth{opacity:.15}.jeolla-game.heat-2 .jg-warmth{opacity:.32}.jeolla-game.heat-3 .jg-warmth{opacity:.5}.jeolla-game.heat-4 .jg-warmth{opacity:.7}.jeolla-game.heat-5 .jg-warmth{opacity:.92}
+.jeolla-game .jr-section{display:flex;flex-direction:column;align-items:center;gap:4px}
+.jeolla-game .jr-section-label{display:block;animation:jr-pop .5s ease-out}
+.jeolla-game .jr-section small{font-family:'Noto Sans KR',sans-serif;font-size:clamp(10px,.72cqw,13px);letter-spacing:.18em;color:#e9d6b3}
+.jeolla-game .jr-tick.is-bar{top:12%;bottom:12%;width:2px;background:rgba(255,232,190,.42)}
+.jeolla-game .jr-note.is-accent{width:3.7cqw;height:3.7cqw;margin:-1.85cqw 0 0 -1.85cqw}
+.jeolla-game .jr-load-error{display:flex;flex-direction:column;align-items:center;gap:10px}
+.jeolla-game .jr-load-error p{color:#ffb4a2}
+.jeolla-game .jg-primary:disabled{opacity:.6;cursor:progress}
+.jeolla-game .jr-bond{position:absolute;left:18%;right:18%;bottom:2%;height:28px;pointer-events:none}
+.jeolla-game .jr-bond-line{position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,232,190,.25)}
+.jeolla-game .jr-bond-glow{position:absolute;top:50%;left:50%;height:3px;width:calc(var(--bond) * 100%);transform:translate(-50%,-50%);border-radius:3px;background:linear-gradient(90deg,var(--jg-pink),#ffe3b0,var(--jg-pink));box-shadow:0 0 12px rgba(244,181,201,.7);transition:width .3s ease}
+.jeolla-game .jr-bond-dot{position:absolute;top:50%;transform:translate(-50%,-50%);padding:2px 10px;border-radius:999px;font-family:'Gowun Batang',serif;font-size:clamp(11px,.8cqw,14px);font-weight:700;color:#fff4e0;background:rgba(10,24,34,.82);border:1px solid rgba(244,181,201,.6);transition:left .3s ease;white-space:nowrap}
+.jeolla-game .jr-bond-dot.is-left{left:calc(var(--bond) * 40% + 0%)}
+.jeolla-game .jr-bond-dot.is-right{left:calc(100% - var(--bond) * 40%)}
