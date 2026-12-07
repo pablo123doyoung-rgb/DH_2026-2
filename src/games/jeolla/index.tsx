@@ -83,7 +83,9 @@ export default function RegionalGame({ onComplete, onExit }: GameProps) {
       s.combo++;
       s.best = Math.max(s.best, s.combo);
       const lean = delta === null || result === 'perfect' ? '' : delta < 0 ? ' · 조금 빨라요' : ' · 조금 느려요';
-      feedback.current = { text: (result === 'perfect' ? '정확해요' : '좋아요') + lean, tone: result, at: t };
+      feedback.current = s.combo > 0 && s.combo % 8 === 0
+        ? { text: `${s.combo}연속 · 마음이 이어져요`, tone: 'perfect', at: t }
+        : { text: (result === 'perfect' ? '정확해요' : '좋아요') + lean, tone: result, at: t };
       sound.tone(result === 'perfect' ? 1046.5 : 784, .22, .09, 0, 'triangle');
     }
     if (s.points >= GOAL && phaseRef.current === 'playing') {
